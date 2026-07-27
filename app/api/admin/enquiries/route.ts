@@ -1,12 +1,13 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { verifySession } from "@/lib/auth";
+import { requireRole } from "@/lib/auth";
 
-export async function GET() {
+// ─── GET /api/admin/enquiries ─────────────────────────────────────────
+export async function GET(req: NextRequest) {
   try {
-    const session = await verifySession();
-    if (!session) {
-      return NextResponse.json({ success: false, error: "Unauthorized." }, { status: 401 });
+    const user = await requireRole(["SUPER_ADMIN"]);
+    if (!user) {
+      return NextResponse.json({ success: false, error: "Access denied. Insufficient permissions." }, { status: 403 });
     }
 
     const enquiries = await db.contactEnquiry.findMany({

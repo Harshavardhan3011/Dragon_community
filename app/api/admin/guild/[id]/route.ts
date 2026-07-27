@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { verifySession } from "@/lib/auth";
+import { requireRole } from "@/lib/auth";
 import { sanitizeInput } from "@/lib/utils";
 
 // ─── Validation Schema for Updates (all optional) ────────────────────
@@ -49,9 +49,9 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const session = await verifySession();
-    if (!session) {
-      return NextResponse.json({ success: false, error: "Unauthorized." }, { status: 401 });
+    const user = await requireRole(["SUPER_ADMIN", "GUILD_MANAGER"]);
+    if (!user) {
+      return NextResponse.json({ success: false, error: "Access denied. Insufficient permissions." }, { status: 403 });
     }
 
     const { id } = await params;
@@ -77,9 +77,9 @@ export async function PATCH(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const session = await verifySession();
-    if (!session) {
-      return NextResponse.json({ success: false, error: "Unauthorized." }, { status: 401 });
+    const user = await requireRole(["SUPER_ADMIN", "GUILD_MANAGER"]);
+    if (!user) {
+      return NextResponse.json({ success: false, error: "Access denied. Insufficient permissions." }, { status: 403 });
     }
 
     const { id } = await params;
@@ -213,9 +213,9 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const session = await verifySession();
-    if (!session) {
-      return NextResponse.json({ success: false, error: "Unauthorized." }, { status: 401 });
+    const user = await requireRole(["SUPER_ADMIN", "GUILD_MANAGER"]);
+    if (!user) {
+      return NextResponse.json({ success: false, error: "Access denied. Insufficient permissions." }, { status: 403 });
     }
 
     const { id } = await params;

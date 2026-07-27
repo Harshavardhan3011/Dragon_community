@@ -1,27 +1,91 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, Mail, LogOut, FileText, Users, Settings, Youtube } from "lucide-react";
+import { LayoutDashboard, Mail, LogOut, FileText, Users, Settings, Youtube, ShieldAlert } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-const navItems = [
-  { label: "Overview", href: "/admin/dashboard", icon: LayoutDashboard },
-  { label: "Enquiries", href: "/admin/dashboard/enquiries", icon: Mail },
-  { label: "Content", href: "/admin/dashboard/content", icon: FileText },
-  { label: "Team", href: "/admin/dashboard/team", icon: Users },
-  { label: "Guild Roster", href: "/admin/dashboard/guild", icon: Users },
-  { label: "YouTube Settings", href: "/admin/dashboard/youtube", icon: Youtube },
-  { label: "Settings", href: "/admin/dashboard/settings", icon: Settings },
+interface UserProfile {
+  id: string;
+  name: string | null;
+  email: string;
+  role: "SUPER_ADMIN" | "CONTENT_MANAGER" | "GUILD_MANAGER";
+}
+
+const allNavItems = [
+  {
+    label: "Overview",
+    href: "/admin/dashboard",
+    icon: LayoutDashboard,
+    roles: ["SUPER_ADMIN", "CONTENT_MANAGER", "GUILD_MANAGER"],
+  },
+  {
+    label: "Content",
+    href: "/admin/dashboard/content",
+    icon: FileText,
+    roles: ["SUPER_ADMIN", "CONTENT_MANAGER"],
+  },
+  {
+    label: "Guild Roster",
+    href: "/admin/dashboard/guild",
+    icon: Users,
+    roles: ["SUPER_ADMIN", "GUILD_MANAGER"],
+  },
+  {
+    label: "Team",
+    href: "/admin/dashboard/team",
+    icon: Users,
+    roles: ["SUPER_ADMIN"],
+  },
+  {
+    label: "Enquiries",
+    href: "/admin/dashboard/enquiries",
+    icon: Mail,
+    roles: ["SUPER_ADMIN"],
+  },
+  {
+    label: "YouTube Settings",
+    href: "/admin/dashboard/youtube",
+    icon: Youtube,
+    roles: ["SUPER_ADMIN"],
+  },
+  {
+    label: "Settings",
+    href: "/admin/dashboard/settings",
+    icon: Settings,
+    roles: ["SUPER_ADMIN"],
+  },
+  {
+    label: "Staff Management",
+    href: "/admin/dashboard/staff",
+    icon: ShieldAlert,
+    roles: ["SUPER_ADMIN"],
+  },
 ];
 
 export default function AdminSidebar() {
   const pathname = usePathname();
+  const [user, setUser] = useState<UserProfile | null>(null);
+
+  useEffect(() => {
+    fetch("/api/admin/me")
+      .then((res) => res.json())
+      .then((json) => {
+        if (json.success && json.user) {
+          setUser(json.user);
+        }
+      })
+      .catch((err) => console.error("Failed to load user profile:", err));
+  }, []);
 
   const handleLogout = async () => {
     await fetch("/api/admin/logout", { method: "POST" });
     window.location.href = "/admin/login";
   };
+
+  const role = user?.role || "SUPER_ADMIN"; // Fallback until loaded
+  const navItems = allNavItems.filter((item) => item.roles.includes(role));
 
   return (
     <aside className="w-64 shrink-0 glass border-r border-dragon-neon/10 h-screen sticky top-0 flex flex-col z-40">
@@ -32,13 +96,13 @@ export default function AdminSidebar() {
           </svg>
           <span className="font-heading font-bold text-dragon-text">Dragon Up</span>
         </Link>
-        <p className="text-xs text-dragon-text-muted mt-1 font-heading">Admin Panel</p>
+        <p className="text-xs text-dragon-text-muted mt-1 font-heading uppercase tracking-wider">Portal Dashboard</p>
       </div>
 
-      <nav className="flex-1 p-4 space-y-1" aria-label="Admin navigation">
+      <nav className="flex-1 p-4 space-y-1 overflow-y-auto" aria-label="Admin navigation">
         {navItems.map((item) => {
           const Icon = item.icon;
-          const isActive = pathname === item.href;
+          const isActive = pathname === item.href || (item.href !== "/admin/dashboard" && pathname.startsWith(item.href));
           return (
             <Link
               key={item.href}
@@ -46,7 +110,7 @@ export default function AdminSidebar() {
               className={cn(
                 "flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm transition-colors",
                 isActive
-                  ? "bg-dragon-neon/10 text-dragon-neon border border-dragon-neon/20"
+                  ? "bg-dragon-neon/10 text-dragon-neon border border-dragon-neon/20 font-bold"
                   : "text-dragon-text-secondary hover:text-dragon-text hover:bg-dragon-bg-600"
               )}
             >

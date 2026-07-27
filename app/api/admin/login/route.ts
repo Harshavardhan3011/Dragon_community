@@ -10,7 +10,7 @@ export async function POST(req: NextRequest) {
 
     if (!result.success) {
       return NextResponse.json(
-        { success: false, error: "Invalid credentials." },
+        { success: false, error: "Invalid credentials format." },
         { status: 400 }
       );
     }
@@ -27,6 +27,13 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    if (!admin.isActive) {
+      return NextResponse.json(
+        { success: false, error: "Your account is inactive. Please contact a Super Admin." },
+        { status: 403 }
+      );
+    }
+
     const isValid = await verifyPassword(password, admin.passwordHash);
     if (!isValid) {
       return NextResponse.json(
@@ -35,9 +42,42 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    await createSession(admin.id);
+    // Update lastLoginAt timestamp gracefully
+    try {
+      await db.admin.update({
+        where: { id: admin.id },
+        data: { lastLoginAt: new Date() },
+      });
+    } catch (e) {
+      console.warn("Failed to update lastLoginAt for admin:", admin.id, e);
+    }
 
-    return NextResponse.json({ success: true, message: "Login successful." });
+    await createSession({
+      userId: admin.id,
+      email: admin.email,
+      role: admin.role,
+      name: admin.name,
+    });
+
+    // Default redirect per role
+    let redirectUrl = "/admin/dashboard";
+    if (admin.role === "CONTENT_MANAGER") {
+      redirectUrl = "/admin/dashboard/content";
+    } else if (admin.role === "GUILD_MANAGER") {
+      redirectUrl = "/admin/dashboard/guild";
+    }
+
+    return NextResponse.json({
+      success: true,
+      message: "Login successful.",
+      redirectUrl,
+      user: {
+        id: admin.id,
+        name: admin.name,
+        email: admin.email,
+        role: admin.role,
+      },
+    });
   } catch (err) {
     console.error("Login error:", err);
     return NextResponse.json(

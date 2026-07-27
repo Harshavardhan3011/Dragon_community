@@ -1,14 +1,14 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { verifySession } from "@/lib/auth";
+import { requireRole } from "@/lib/auth";
 import { getChannelInfo } from "@/lib/youtube";
 
 export async function POST() {
   try {
-    // 1. Verify admin session
-    const session = await verifySession();
-    if (!session) {
-      return NextResponse.json({ success: false, error: "Unauthorized." }, { status: 401 });
+    // 1. Verify admin session with SUPER_ADMIN role
+    const user = await requireRole(["SUPER_ADMIN"]);
+    if (!user) {
+      return NextResponse.json({ success: false, error: "Access denied. Insufficient permissions." }, { status: 403 });
     }
 
     // 2. Clear local file cache first to make sure getChannelInfo fetches fresh data from Google

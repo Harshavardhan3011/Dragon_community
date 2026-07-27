@@ -1,14 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { verifySession } from "@/lib/auth";
+import { requireRole } from "@/lib/auth";
 import { sanitizeInput } from "@/lib/utils";
 
 // ─── GET /api/admin/youtube-settings ────────────────────────────────
 export async function GET() {
   try {
-    const session = await verifySession();
-    if (!session) {
-      return NextResponse.json({ success: false, error: "Unauthorized." }, { status: 401 });
+    const user = await requireRole(["SUPER_ADMIN"]);
+    if (!user) {
+      return NextResponse.json({ success: false, error: "Access denied. Insufficient permissions." }, { status: 403 });
     }
 
     const settings = await db.siteSetting.findMany({
@@ -49,9 +49,9 @@ export async function GET() {
 // ─── POST /api/admin/youtube-settings ───────────────────────────────
 export async function POST(req: NextRequest) {
   try {
-    const session = await verifySession();
-    if (!session) {
-      return NextResponse.json({ success: false, error: "Unauthorized." }, { status: 401 });
+    const user = await requireRole(["SUPER_ADMIN"]);
+    if (!user) {
+      return NextResponse.json({ success: false, error: "Access denied. Insufficient permissions." }, { status: 403 });
     }
 
     const body = await req.json();

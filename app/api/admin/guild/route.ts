@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { verifySession } from "@/lib/auth";
+import { requireRole } from "@/lib/auth";
 import { sanitizeInput } from "@/lib/utils";
 
 // ─── Validation Schema for Creation ──────────────────────────────────
@@ -46,9 +46,9 @@ const guildMemberSchema = z.object({
 // ─── GET /api/admin/guild ────────────────────────────────────────────
 export async function GET(req: NextRequest) {
   try {
-    const session = await verifySession();
-    if (!session) {
-      return NextResponse.json({ success: false, error: "Unauthorized." }, { status: 401 });
+    const user = await requireRole(["SUPER_ADMIN", "GUILD_MANAGER"]);
+    if (!user) {
+      return NextResponse.json({ success: false, error: "Access denied. Insufficient permissions." }, { status: 403 });
     }
 
     const { searchParams } = new URL(req.url);
@@ -114,9 +114,9 @@ export async function GET(req: NextRequest) {
 // ─── POST /api/admin/guild ───────────────────────────────────────────
 export async function POST(req: NextRequest) {
   try {
-    const session = await verifySession();
-    if (!session) {
-      return NextResponse.json({ success: false, error: "Unauthorized." }, { status: 401 });
+    const user = await requireRole(["SUPER_ADMIN", "GUILD_MANAGER"]);
+    if (!user) {
+      return NextResponse.json({ success: false, error: "Access denied. Insufficient permissions." }, { status: 403 });
     }
 
     const body = await req.json();

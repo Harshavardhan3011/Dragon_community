@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { verifySession } from "@/lib/auth";
+import { requireRole } from "@/lib/auth";
 import { sanitizeInput } from "@/lib/utils";
 
 // Protected system keys that cannot be deleted or have their keys changed
@@ -19,9 +19,9 @@ const settingSchema = z.object({
 // ─── GET /api/admin/settings ──────────────────────────────────────────
 export async function GET(req: NextRequest) {
   try {
-    const session = await verifySession();
-    if (!session) {
-      return NextResponse.json({ success: false, error: "Unauthorized." }, { status: 401 });
+    const user = await requireRole(["SUPER_ADMIN"]);
+    if (!user) {
+      return NextResponse.json({ success: false, error: "Access denied. Insufficient permissions." }, { status: 403 });
     }
 
     const { searchParams } = new URL(req.url);
@@ -57,9 +57,9 @@ export async function GET(req: NextRequest) {
 // ─── POST /api/admin/settings ─────────────────────────────────────────
 export async function POST(req: NextRequest) {
   try {
-    const session = await verifySession();
-    if (!session) {
-      return NextResponse.json({ success: false, error: "Unauthorized." }, { status: 401 });
+    const user = await requireRole(["SUPER_ADMIN"]);
+    if (!user) {
+      return NextResponse.json({ success: false, error: "Access denied. Insufficient permissions." }, { status: 403 });
     }
 
     const body = await req.json();

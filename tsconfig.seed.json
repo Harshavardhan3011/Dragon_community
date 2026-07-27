@@ -4,7 +4,11 @@
     "module": "CommonJS",
     "moduleResolution": "node",
     "esModuleInterop": true,
-    "noEmit": false
+    "noEmit": false,
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./*"]
+    }
   },
-  "include": ["prisma/seed.ts"]
+  "include": ["prisma/seed.ts", "tmp/**/*.ts"]
 }
