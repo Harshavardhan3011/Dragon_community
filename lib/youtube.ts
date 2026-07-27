@@ -27,43 +27,40 @@ interface YouTubeConfig {
 
 // ─── Fetch YouTube Settings ──────────────────────────────────────────
 export async function getYouTubeConfig(): Promise<YouTubeConfig> {
+  const envApiKey = process.env.YOUTUBE_API_KEY;
+  const envChannelId = process.env.YOUTUBE_CHANNEL_ID;
+
+  let dbSettings: any[] = [];
   try {
-    const settings = await db.siteSetting.findMany({
+    dbSettings = await db.siteSetting.findMany({
       where: {
         key: {
           startsWith: "youtube_",
         },
       },
     });
-
-    const getVal = (key: string, fallback: string): string => {
-      const match = settings.find((s) => s.key === key);
-      return match ? match.value : fallback;
-    };
-
-    return {
-      apiKey: getVal("youtube_api_key", DEFAULT_API_KEY),
-      channelId: getVal("youtube_channel_id", DEFAULT_CHANNEL_ID),
-      cacheTime: parseInt(getVal("youtube_cache_time", "15"), 10),
-      videosPerPage: parseInt(getVal("youtube_videos_per_page", "12"), 10),
-      enableShorts: getVal("youtube_enable_shorts", "true") === "true",
-      enableLive: getVal("youtube_enable_live", "true") === "true",
-      enablePlaylists: getVal("youtube_enable_playlists", "true") === "true",
-      enableFeatured: getVal("youtube_enable_featured", "true") === "true",
-    };
   } catch (err) {
-    console.warn("Failed to load YouTube config from DB, using fallback env:", err);
-    return {
-      apiKey: DEFAULT_API_KEY,
-      channelId: DEFAULT_CHANNEL_ID,
-      cacheTime: 15,
-      videosPerPage: 12,
-      enableShorts: true,
-      enableLive: true,
-      enablePlaylists: true,
-      enableFeatured: true,
-    };
+    dbSettings = [];
   }
+
+  const getVal = (key: string, fallback: string): string => {
+    const match = dbSettings.find((s) => s.key === key);
+    return match && match.value && match.value.trim().length > 0 ? match.value.trim() : fallback;
+  };
+
+  const apiKey = envApiKey && envApiKey.trim().length > 0 ? envApiKey.trim() : getVal("youtube_api_key", DEFAULT_API_KEY);
+  const channelId = envChannelId && envChannelId.trim().length > 0 ? envChannelId.trim() : getVal("youtube_channel_id", DEFAULT_CHANNEL_ID);
+
+  return {
+    apiKey: apiKey || DEFAULT_API_KEY,
+    channelId: channelId || DEFAULT_CHANNEL_ID,
+    cacheTime: parseInt(getVal("youtube_cache_time", "10"), 10),
+    videosPerPage: parseInt(getVal("youtube_videos_per_page", "12"), 10),
+    enableShorts: getVal("youtube_enable_shorts", "true") === "true",
+    enableLive: getVal("youtube_enable_live", "true") === "true",
+    enablePlaylists: getVal("youtube_enable_playlists", "true") === "true",
+    enableFeatured: getVal("youtube_enable_featured", "true") === "true",
+  };
 }
 
 // ─── Duration Parser (ISO 8601) ──────────────────────────────────────
@@ -154,7 +151,7 @@ async function fetchYouTubeAPI(endpoint: string, queryParams: Record<string, str
 
   try {
     const res = await fetch(url.toString(), {
-      next: { revalidate: 0 }, // handle caching manually inside our file
+      next: { revalidate: 300 }, // Cache on Vercel Data Cache for 5 minutes
     });
     
     if (!res.ok) {

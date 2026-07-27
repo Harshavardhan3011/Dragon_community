@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
-import { db } from "@/lib/db";
 import { getChannelInfo } from "@/lib/youtube";
+import { db } from "@/lib/db";
 
-const CACHE_MINUTES = 10;
+export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
-// Default fallbacks in case no cache exists and API fails
 const DEFAULT_STATS = {
   subscribers: 10000,
   views: 1000000,
@@ -15,7 +15,41 @@ const DEFAULT_STATS = {
 
 export async function GET() {
   try {
-    // 1. Fetch current settings from database
+    // 1. Attempt live fetch from YouTube Data API v3 (uses process.env.YOUTUBE_API_KEY)
+    const fresh = await getChannelInfo();
+
+    if (fresh && fresh.subscribers !== undefined) {
+      const payload = {
+        subscribers: fresh.subscribers,
+        views: fresh.views,
+        videos: fresh.videosCount,
+        community: DEFAULT_STATS.community,
+        lastSynced: new Date().toISOString(),
+      };
+
+      // Safely persist to DB site settings if database is available
+      try {
+        await Promise.all([
+          db.siteSetting.upsert({ where: { key: "site_subscribers_count" }, update: { value: String(fresh.subscribers) }, create: { key: "site_subscribers_count", value: String(fresh.subscribers) } }),
+          db.siteSetting.upsert({ where: { key: "site_views_count" }, update: { value: String(fresh.views) }, create: { key: "site_views_count", value: String(fresh.views) } }),
+          db.siteSetting.upsert({ where: { key: "site_videos_count" }, update: { value: String(fresh.videosCount) }, create: { key: "site_videos_count", value: String(fresh.videosCount) } }),
+          db.siteSetting.upsert({ where: { key: "site_youtube_last_synced" }, update: { value: payload.lastSynced }, create: { key: "site_youtube_last_synced", value: payload.lastSynced } }),
+        ]);
+      } catch (e) {
+        // Non-blocking if DB is not available in edge/read-only
+      }
+
+      return NextResponse.json({
+        success: true,
+        data: payload,
+      });
+    }
+  } catch (apiErr) {
+    console.warn("Live YouTube API fetch failed on /api/youtube/stats:", apiErr);
+  }
+
+  // 2. Fallback: Read stored stats from database site settings
+  try {
     const settings = await db.siteSetting.findMany({
       where: {
         key: {
@@ -39,47 +73,6 @@ export async function GET() {
     const cachedVideos = getVal("site_videos_count");
     const cachedLastSynced = getVal("site_youtube_last_synced");
 
-    const now = Date.now();
-    const lastSyncedTime = cachedLastSynced ? new Date(cachedLastSynced).getTime() : 0;
-    const cacheExpired = now - lastSyncedTime > CACHE_MINUTES * 60 * 1000;
-
-    // 2. If expired or empty, try to fetch fresh from YouTube Data API
-    if (!cachedLastSynced || cacheExpired) {
-      try {
-        const fresh = await getChannelInfo();
-        
-        const keys = {
-          site_subscribers_count: String(fresh.subscribers),
-          site_views_count: String(fresh.views),
-          site_videos_count: String(fresh.videosCount),
-          site_youtube_last_synced: new Date().toISOString(),
-        };
-
-        // Write fresh stats to database SiteSetting
-        for (const [key, value] of Object.entries(keys)) {
-          await db.siteSetting.upsert({
-            where: { key },
-            update: { value },
-            create: { key, value },
-          });
-        }
-
-        return NextResponse.json({
-          success: true,
-          data: {
-            subscribers: fresh.subscribers,
-            views: fresh.views,
-            videos: fresh.videosCount,
-            community: DEFAULT_STATS.community, // Option community stat is static/env-driven
-            lastSynced: keys.site_youtube_last_synced,
-          },
-        });
-      } catch (apiErr) {
-        console.warn("YouTube API stats fetch failed. Serving cached values:", apiErr);
-      }
-    }
-
-    // 3. Serve from database cache
     if (cachedSubscribers && cachedViews && cachedVideos) {
       return NextResponse.json({
         success: true,
@@ -92,18 +85,13 @@ export async function GET() {
         },
       });
     }
-
-    // 4. Ultimate fallback if both API and DB cache are empty
-    return NextResponse.json({
-      success: true,
-      data: DEFAULT_STATS,
-    });
-  } catch (err: any) {
-    console.error("GET /api/youtube/stats fatal error:", err);
-    // Never crash
-    return NextResponse.json({
-      success: true,
-      data: DEFAULT_STATS,
-    });
+  } catch (dbErr) {
+    console.warn("Database fallback read failed on /api/youtube/stats:", dbErr);
   }
+
+  // 3. Ultimate Fallback
+  return NextResponse.json({
+    success: true,
+    data: DEFAULT_STATS,
+  });
 }

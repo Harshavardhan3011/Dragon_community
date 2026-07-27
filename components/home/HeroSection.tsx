@@ -9,7 +9,6 @@ import Modal from "@/components/ui/Modal";
 import { siteConfig } from "@/config/site";
 import { useAnimationStore } from "@/store/animation-store";
 import { usePerformanceStore } from "@/store/performance-store";
-import { useSound } from "@/hooks/useSound";
 
 // Memoized Background Video Component to prevent restarts and flickering
 const BackgroundVideo = memo(({ src }: { src: string }) => {
@@ -60,17 +59,14 @@ export default function HeroSection() {
   const [communityModalOpen, setCommunityModalOpen] = useState(false);
   const setBreathingFire = useAnimationStore((state) => state.setBreathingFire);
   const quality = usePerformanceStore((state) => state.quality);
-  const { playFire, playHover } = useSound();
 
   const handleFireClick = () => {
     setBreathingFire(true);
-    playFire();
   };
 
   const handleCTAInteraction = () => {
     if (quality === "high") {
       setBreathingFire(true);
-      playFire();
     }
   };
 
@@ -200,7 +196,6 @@ export default function HeroSection() {
               </p>
               <button
                 onClick={handleFireClick}
-                onMouseEnter={playHover}
                 className="flex items-center gap-2 bg-dragon-neon/10 hover:bg-dragon-neon/20 border border-dragon-neon/30 hover:border-dragon-neon px-4 py-2.5 rounded-full font-heading text-[10px] text-dragon-neon uppercase tracking-widest cursor-pointer transition-all duration-300"
               >
                 <Flame className="w-3.5 h-3.5 animate-bounce" />

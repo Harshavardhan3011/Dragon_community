@@ -1,24 +1,36 @@
+/**
+ * prisma/seed.ts
+ *
+ * Prisma 7 + Supabase PostgreSQL seed file.
+ * Uses @prisma/adapter-pg with DIRECT_URL (Session Pooler, port 5432)
+ * for a reliable direct connection during seeding — pgbouncer transaction
+ * mode cannot be used here because seeding involves multiple sequential
+ * statements that require session-level state.
+ */
+
+import "dotenv/config";
 import { PrismaClient } from "@prisma/client";
+import { PrismaPg } from "@prisma/adapter-pg";
+import { Pool } from "pg";
 import bcrypt from "bcryptjs";
 
-import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
-import path from "node:path";
-
-const dbPath = path.join(process.cwd(), "prisma", "dev.db");
-const dbUrl = process.env.DATABASE_URL ?? `file:${dbPath}`;
-
-const adapter = new PrismaBetterSqlite3({
-  url: dbUrl,
+// Use DIRECT_URL for seeding (session pooler, no pgbouncer restrictions)
+const pool = new Pool({
+  connectionString: process.env.DIRECT_URL,
+  ssl: true,
 });
+
+const adapter = new PrismaPg(pool);
 
 const prisma = new PrismaClient({
   adapter,
+  log: ["error", "warn"],
 });
 
 async function main() {
-  console.log("🐉 Seeding Dragon Up database...");
+  console.log("🐉 Seeding Dragon Up database (Supabase PostgreSQL)...");
 
-  // ─── Admin User ─────────────────────────────────────────────────
+  // ─── Admin User ──────────────────────────────────────────────────────────
   const adminEmail = process.env.ADMIN_EMAIL || "admin@dragonup.com";
   const adminPassword = process.env.ADMIN_PASSWORD || "DragonUp@2025!";
   const passwordHash = await bcrypt.hash(adminPassword, 12);
@@ -31,9 +43,9 @@ async function main() {
       passwordHash,
     },
   });
-  console.log(`✅ Admin user created: ${adminEmail}`);
+  console.log(`✅ Admin user upserted: ${adminEmail}`);
 
-  // ─── Team Members ──────────────────────────────────────────────
+  // ─── Team Members ────────────────────────────────────────────────────────
   const teamMembers = [
     {
       name: "Dragon Up Creator",
@@ -87,18 +99,18 @@ async function main() {
 
   for (const member of teamMembers) {
     await prisma.teamMember.upsert({
-      where: { id: `seed-${member.displayOrder}` },
+      where: { id: `seed-tm-${member.displayOrder}` },
       update: member,
       create: {
-        id: `seed-${member.displayOrder}`,
+        id: `seed-tm-${member.displayOrder}`,
         ...member,
         isActive: true,
       },
     });
   }
-  console.log(`✅ ${teamMembers.length} team members created`);
+  console.log(`✅ ${teamMembers.length} team members upserted`);
 
-  // ─── Site Settings ─────────────────────────────────────────────
+  // ─── Site Settings ───────────────────────────────────────────────────────
   const settings = [
     { key: "site_status", value: "online" },
     { key: "maintenance_message", value: "Dragon Up is currently undergoing maintenance." },
@@ -112,15 +124,16 @@ async function main() {
       create: setting,
     });
   }
-  console.log(`✅ ${settings.length} site settings created`);
+  console.log(`✅ ${settings.length} site settings upserted`);
 
-  // ─── News Articles (CMS Content) ──────────────────────────────
+  // ─── News Articles ───────────────────────────────────────────────────────
   const articles = [
     {
-      title: "Awakening the Dragon: Free Fire Guide",
       slug: "awakening-the-dragon-free-fire-guide",
+      title: "Awakening the Dragon: Free Fire Guide",
       excerpt: "Learn the latest tips and tricks to dominate the battleground in Free Fire.",
-      content: "This guide covers the top rank push strategies, character skill combinations (like Alok + Kelly), and HUD sensitivities for perfect headshots.",
+      content:
+        "This guide covers the top rank push strategies, character skill combinations (like Alok + Kelly), and HUD sensitivities for perfect headshots.",
       category: "Guides",
       authorName: "Dragon Up Creator",
       status: "PUBLISHED",
@@ -128,25 +141,27 @@ async function main() {
       publishedAt: new Date(),
     },
     {
-      title: "PC Gaming vs Mobile Gaming",
       slug: "pc-gaming-vs-mobile-gaming",
+      title: "PC Gaming vs Mobile Gaming",
       excerpt: "An in-depth analysis of hardware capabilities and performance thresholds.",
-      content: "We compare processing core layouts, GPU cooling requirements, and screen refresh rates to understand where the ultimate competitive advantage lies.",
+      content:
+        "We compare processing core layouts, GPU cooling requirements, and screen refresh rates to understand where the ultimate competitive advantage lies.",
       category: "Opinion",
       authorName: "Content Manager",
       status: "DRAFT",
       isFeatured: false,
     },
     {
-      title: "Dragon Up Esports Tournament Announcement",
       slug: "dragon-up-esports-tournament-announcement",
+      title: "Dragon Up Esports Tournament Announcement",
       excerpt: "Get ready for the first community custom room clash squad championship.",
-      content: "Registration details, bracket layouts, and prize pools will be announced soon. Form your teams and start practicing now!",
+      content:
+        "Registration details, bracket layouts, and prize pools will be announced soon. Form your teams and start practicing now!",
       category: "News",
       authorName: "Tournament Manager",
       status: "DRAFT",
       isFeatured: false,
-    }
+    },
   ];
 
   for (let i = 0; i < articles.length; i++) {
@@ -160,10 +175,14 @@ async function main() {
       },
     });
   }
-  console.log(`✅ ${articles.length} news articles created`);
+  console.log(`✅ ${articles.length} news articles upserted`);
 
-  // ─── Guild Members ──────────────────────────────────────────────
+  // ─── Guild Members ───────────────────────────────────────────────────────
+  // Only fields that exist in the GuildMember schema model are included.
+  // Removed: achievements, matchesPlayed, wins, mvpCount, facebook
+  // (those fields are not defined in prisma/schema.prisma)
   const guildMembers = [
+    // ── Guild Leader ────────────────────────────────────────────────────────
     {
       name: "Harsha Vardhan",
       nickname: "DRAGON_BOSS",
@@ -177,21 +196,18 @@ async function main() {
       isActive: true,
       country: "India",
       about: "The ultimate commander and strategical mastermind of the Dragon Up Guild. Leading with honor, power, and fire.",
-      achievements: "Free Fire Top Tier Champion, MVP of Season 15, Community Pioneer",
       rank: "Grandmaster",
       level: 78,
-      matchesPlayed: 5400,
-      wins: 3820,
-      mvpCount: 1200,
       favoriteWeapon: "M1887",
       favoriteCharacter: "Alok",
       favoritePet: "Falco",
+      guildStanding: "Active Roster",
       device: "ROG Phone 8 Pro",
       youtube: "https://youtube.com/dragonup",
       instagram: "https://instagram.com/dragonup",
       discord: "https://discord.gg/dragonup",
-      facebook: "",
     },
+    // ── Acting Guild Leader ─────────────────────────────────────────────────
     {
       name: "Anish Roy",
       nickname: "DRACO_COMMANDER",
@@ -205,22 +221,18 @@ async function main() {
       isActive: true,
       country: "India",
       about: "Second in command, responsible for tactical execution and field management. A master of squad combat.",
-      achievements: "Squad Leader Excellence Award, 2024 Pro League Finalist",
       rank: "Heroic",
       level: 72,
-      matchesPlayed: 4300,
-      wins: 2900,
-      mvpCount: 850,
       favoriteWeapon: "MP40",
       favoriteCharacter: "Chrono",
       favoritePet: "Zasil",
+      guildStanding: "Active Roster",
       device: "iPhone 15 Pro Max",
       youtube: "https://youtube.com/anish",
       instagram: "https://instagram.com/anish",
       discord: "https://discord.gg/dragonup",
-      facebook: "",
     },
-    // Officers
+    // ── Officers ────────────────────────────────────────────────────────────
     {
       name: "Priya Sharma",
       nickname: "SQUAD_QUEEN",
@@ -234,20 +246,14 @@ async function main() {
       isActive: true,
       country: "India",
       about: "Lead recruiter and tactician. Ensures only the most skilled gamers join the rank.",
-      achievements: "Top Recruiter 2023, Strategy Guru",
       rank: "Diamond IV",
       level: 65,
-      matchesPlayed: 3200,
-      wins: 1900,
-      mvpCount: 420,
       favoriteWeapon: "AWM",
       favoriteCharacter: "Kelly",
       favoritePet: "Ottero",
+      guildStanding: "Active Roster",
       device: "iPad Pro M2",
-      youtube: "",
       instagram: "https://instagram.com/priya",
-      discord: "",
-      facebook: "",
     },
     {
       name: "Rahul Verma",
@@ -262,20 +268,14 @@ async function main() {
       isActive: true,
       country: "India",
       about: "Sniper expert and trainer. Conducting daily target practices for squad members.",
-      achievements: "Headshot Ratio Record Holder (74%)",
       rank: "Heroic",
       level: 69,
-      matchesPlayed: 3900,
-      wins: 2400,
-      mvpCount: 680,
       favoriteWeapon: "Woodpecker",
       favoriteCharacter: "Moco",
       favoritePet: "Rockie",
+      guildStanding: "Active Roster",
       device: "Galaxy S24 Ultra",
       youtube: "https://youtube.com/rahul",
-      instagram: "",
-      discord: "",
-      facebook: "",
     },
     {
       name: "Vikram Malhotra",
@@ -290,20 +290,13 @@ async function main() {
       isActive: true,
       country: "India",
       about: "Frontline rusher. Specializes in close-combat and drawing enemy fire.",
-      achievements: "First Blood Specialist, Hard Core Vanguard",
       rank: "Heroic",
       level: 67,
-      matchesPlayed: 3500,
-      wins: 2100,
-      mvpCount: 500,
       favoriteWeapon: "M1014",
       favoriteCharacter: "Wukong",
       favoritePet: "Poring",
+      guildStanding: "Active Roster",
       device: "OnePlus 12",
-      youtube: "",
-      instagram: "",
-      discord: "",
-      facebook: "",
     },
     {
       name: "Sneha Patel",
@@ -318,22 +311,15 @@ async function main() {
       isActive: true,
       country: "India",
       about: "Main support and healer. Keeps the squad alive in high-pressure tournaments.",
-      achievements: "Most Revives in Tournament Season 3",
       rank: "Diamond III",
       level: 63,
-      matchesPlayed: 2800,
-      wins: 1550,
-      mvpCount: 290,
       favoriteWeapon: "Treatment Sniper",
       favoriteCharacter: "Olivia",
       favoritePet: "Beaston",
+      guildStanding: "Active Roster",
       device: "iPhone 14 Pro",
-      youtube: "",
-      instagram: "",
-      discord: "",
-      facebook: "",
     },
-    // Players (8 items)
+    // ── Players ─────────────────────────────────────────────────────────────
     {
       name: "Arjun Singh",
       nickname: "BLAZE_OP",
@@ -347,20 +333,13 @@ async function main() {
       isActive: true,
       country: "India",
       about: "Aggressive close-range player with exceptional mechanical reflexes.",
-      achievements: "Clash Squad Local Winner",
       rank: "Heroic",
       level: 61,
-      matchesPlayed: 2200,
-      wins: 1200,
-      mvpCount: 310,
       favoriteWeapon: "M1887",
       favoriteCharacter: "Hayato",
       favoritePet: "Tiger",
+      guildStanding: "Active Roster",
       device: "iPhone 13 Pro",
-      youtube: "",
-      instagram: "",
-      discord: "",
-      facebook: "",
     },
     {
       name: "Karan Johar",
@@ -375,20 +354,13 @@ async function main() {
       isActive: true,
       country: "India",
       about: "Flanker expert who sneaky rushes from behind. High IQ positioning.",
-      achievements: "Sneak Attack Master 2024",
       rank: "Platinum V",
       level: 58,
-      matchesPlayed: 1800,
-      wins: 950,
-      mvpCount: 190,
       favoriteWeapon: "Groza",
       favoriteCharacter: "K",
       favoritePet: "Night Panther",
+      guildStanding: "Active Roster",
       device: "ROG Phone 6",
-      youtube: "",
-      instagram: "",
-      discord: "",
-      facebook: "",
     },
     {
       name: "Meera Nair",
@@ -403,20 +375,13 @@ async function main() {
       isActive: true,
       country: "India",
       about: "Long-range support sniper player. Spotting and cover fire specialist.",
-      achievements: "Sharp Shooter Badge",
       rank: "Diamond I",
       level: 59,
-      matchesPlayed: 1950,
-      wins: 1100,
-      mvpCount: 220,
       favoriteWeapon: "AC80",
       favoriteCharacter: "Laura",
       favoritePet: "Waggor",
+      guildStanding: "Active Roster",
       device: "iPhone 15",
-      youtube: "",
-      instagram: "",
-      discord: "",
-      facebook: "",
     },
     {
       name: "Deepak Rawat",
@@ -431,20 +396,13 @@ async function main() {
       isActive: true,
       country: "India",
       about: "SMG expert. Loves to rush with full spray. High fire rate gameplay.",
-      achievements: "Spray and Pray Elite",
       rank: "Platinum IV",
       level: 56,
-      matchesPlayed: 1600,
-      wins: 820,
-      mvpCount: 150,
       favoriteWeapon: "Bizon",
       favoriteCharacter: "Dasha",
       favoritePet: "Moony",
+      guildStanding: "Active Roster",
       device: "Poco F5",
-      youtube: "",
-      instagram: "",
-      discord: "",
-      facebook: "",
     },
     {
       name: "Ishaan Sen",
@@ -459,20 +417,13 @@ async function main() {
       isActive: true,
       country: "India",
       about: "Mid-range assault expert. Perfect grenade launcher placement.",
-      achievements: "Grenadier Specialist",
       rank: "Diamond II",
       level: 60,
-      matchesPlayed: 2100,
-      wins: 1150,
-      mvpCount: 260,
       favoriteWeapon: "M60",
       favoriteCharacter: "Alvaro",
       favoritePet: "Beaston",
+      guildStanding: "Active Roster",
       device: "OnePlus 11R",
-      youtube: "",
-      instagram: "",
-      discord: "",
-      facebook: "",
     },
     {
       name: "Rohit Shetty",
@@ -487,20 +438,13 @@ async function main() {
       isActive: true,
       country: "India",
       about: "Close range double vector rusher. Aggressive speed plays.",
-      achievements: "Speedster Rusher",
       rank: "Diamond I",
       level: 57,
-      matchesPlayed: 1750,
-      wins: 900,
-      mvpCount: 200,
       favoriteWeapon: "Vector",
       favoriteCharacter: "D-Bee",
       favoritePet: "Pug",
+      guildStanding: "Active Roster",
       device: "iPad Mini 6",
-      youtube: "",
-      instagram: "",
-      discord: "",
-      facebook: "",
     },
     {
       name: "Aditi Rao",
@@ -515,20 +459,13 @@ async function main() {
       isActive: true,
       country: "India",
       about: "Strategy caller. High utility item usage (Gloo walls, smoke, flash).",
-      achievements: "Tactical Cover Expert",
       rank: "Platinum V",
       level: 55,
-      matchesPlayed: 1400,
-      wins: 760,
-      mvpCount: 130,
       favoriteWeapon: "M4A1",
       favoriteCharacter: "Steffie",
       favoritePet: "Waggor",
+      guildStanding: "Active Roster",
       device: "Nothing Phone 2",
-      youtube: "",
-      instagram: "",
-      discord: "",
-      facebook: "",
     },
     {
       name: "Suresh Raina",
@@ -543,21 +480,14 @@ async function main() {
       isActive: true,
       country: "India",
       about: "One-tap headshot player. Prefers desert eagle close combat.",
-      achievements: "One-Tap Legend",
       rank: "Heroic",
       level: 63,
-      matchesPlayed: 2500,
-      wins: 1450,
-      mvpCount: 400,
       favoriteWeapon: "Desert Eagle",
       favoriteCharacter: "Rafael",
       favoritePet: "Sensei Tig",
+      guildStanding: "Active Roster",
       device: "iPhone 15 Pro",
-      youtube: "",
-      instagram: "",
-      discord: "",
-      facebook: "",
-    }
+    },
   ];
 
   for (const gMember of guildMembers) {
@@ -567,10 +497,9 @@ async function main() {
       create: gMember,
     });
   }
-  console.log(`✅ ${guildMembers.length} guild members created`);
+  console.log(`✅ ${guildMembers.length} guild members upserted`);
 
   console.log("🐉 Database seeding complete!");
-
 }
 
 main()
@@ -580,4 +509,5 @@ main()
   })
   .finally(async () => {
     await prisma.$disconnect();
+    await pool.end();
   });

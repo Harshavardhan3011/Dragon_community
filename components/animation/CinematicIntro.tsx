@@ -3,25 +3,19 @@
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { useAnimationStore, IntroState } from "@/store/animation-store";
-import { useAudioStore } from "@/store/audio-store";
+import { useAnimationStore } from "@/store/animation-store";
 import { usePerformanceStore } from "@/store/performance-store";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
-import { useSound } from "@/hooks/useSound";
 import IntroSkipButton from "@/components/ui/IntroSkipButton";
-import { Sparkles, Play } from "lucide-react";
 
 export default function CinematicIntro() {
   const pathname = usePathname();
 
   // ── All hooks must be declared before any conditional return ──────
   const { introState, setIntroState, setIntroPlayed } = useAnimationStore();
-  const { soundEnabled, setSoundEnabled } = useAudioStore();
   const { quality } = usePerformanceStore();
   const prefersReducedMotion = useReducedMotion();
-  const { playRoar, playFire, playClick } = useSound();
   const [mounted, setMounted] = useState(false);
-  const [needsConsent, setNeedsConsent] = useState(true);
 
   // ── Guard: skip cinematic intro on admin routes ──────────────────
   if (pathname?.startsWith("/admin")) {
@@ -33,12 +27,11 @@ export default function CinematicIntro() {
 
     // Verify if intro has been played in this browser session
     const hasPlayed = sessionStorage.getItem("dragon_up_intro_played");
-    
+
     // Check if we should bypass due to performance, session, or accessibility
     if (hasPlayed === "true" || prefersReducedMotion || quality === "low") {
       setIntroState("completed");
       setIntroPlayed(true);
-      setNeedsConsent(false);
       return;
     }
 
@@ -46,9 +39,9 @@ export default function CinematicIntro() {
     setIntroState("darkness");
   }, [prefersReducedMotion, quality, setIntroState, setIntroPlayed]);
 
-  // Scene triggers
+  // Scene triggers - deterministic visual animation flow
   useEffect(() => {
-    if (!mounted || needsConsent || introState === "completed") return;
+    if (!mounted || introState === "completed") return;
 
     let timer: NodeJS.Timeout;
 
@@ -57,14 +50,12 @@ export default function CinematicIntro() {
       timer = setTimeout(() => setIntroState("eye_reveal"), 2000);
     } else if (introState === "eye_reveal") {
       // Scene 2: Dragon eye (2s)
-      playRoar();
       timer = setTimeout(() => setIntroState("fire_reveal"), 2000);
     } else if (introState === "fire_reveal") {
       // Scene 3: Fire reveal (1.8s)
-      playFire();
       timer = setTimeout(() => setIntroState("logo_reveal"), 1800);
     } else if (introState === "logo_reveal") {
-      // Scene 4: Logo reveal (2.2s)
+      // Scene 4: Logo reveal (2.4s)
       timer = setTimeout(() => {
         setIntroState("completed");
         setIntroPlayed(true);
@@ -73,57 +64,9 @@ export default function CinematicIntro() {
     }
 
     return () => clearTimeout(timer);
-  }, [introState, mounted, needsConsent, setIntroState, setIntroPlayed, playRoar, playFire]);
-
-  // Handle entering and activating sounds
-  const handleEnterClick = (enableAudio: boolean) => {
-    playClick();
-    if (enableAudio) {
-      setSoundEnabled(true);
-    }
-    setNeedsConsent(false);
-  };
+  }, [introState, mounted, setIntroState, setIntroPlayed]);
 
   if (!mounted || introState === "completed") return null;
-
-  // Render initial Consent step to unlock Web Audio context safely
-  if (needsConsent) {
-    return (
-      <div className="fixed inset-0 z-[200] flex flex-col items-center justify-center bg-[#030403] text-dragon-text p-6">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.6 }}
-          className="text-center max-w-md w-full"
-        >
-          <div className="w-16 h-16 rounded-full bg-dragon-neon/15 flex items-center justify-center mx-auto mb-6 border border-dragon-neon/30">
-            <Sparkles className="w-8 h-8 text-dragon-neon" />
-          </div>
-          <h2 className="font-heading text-xl uppercase tracking-widest text-dragon-text mb-4">
-            Dragon Up Cinematic
-          </h2>
-          <p className="text-sm text-dragon-text-secondary mb-8 leading-relaxed">
-            Prepare to enter the 3D interactive universe. We recommend enabling spatial sound for the full cinematic experience.
-          </p>
-          <div className="flex flex-col gap-3.5">
-            <button
-              onClick={() => handleEnterClick(true)}
-              className="w-full flex items-center justify-center gap-2 bg-dragon-neon text-dragon-bg-900 font-heading text-xs uppercase tracking-widest font-bold py-4 rounded-xl hover:bg-dragon-light-green transition-colors cursor-pointer shadow-lg shadow-dragon-neon/10"
-            >
-              <Play className="w-4 h-4 fill-current" />
-              <span>Enter With Audio</span>
-            </button>
-            <button
-              onClick={() => handleEnterClick(false)}
-              className="w-full bg-dragon-bg-600 border border-dragon-neon/15 hover:border-dragon-neon/40 text-dragon-text-secondary hover:text-dragon-text font-heading text-xs uppercase tracking-widest py-3.5 rounded-xl transition-all cursor-pointer"
-            >
-              <span>Enter Silent</span>
-            </button>
-          </div>
-        </motion.div>
-      </div>
-    );
-  }
 
   const headingWords = "Rise. Fight. Dominate.".split(" ");
 
@@ -269,4 +212,3 @@ export default function CinematicIntro() {
     </div>
   );
 }
-

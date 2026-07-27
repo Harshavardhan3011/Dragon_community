@@ -3,7 +3,7 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
 }
 
 model Admin {
@@ -86,25 +86,29 @@ model GuildMember {
   displayOrder      Int      @default(0)
   isActive          Boolean  @default(true)
   
-  // Profile stats and info
+  // Profile info
   country           String?
   about             String?
-  achievements      String?
   rank              String?
   level             Int?
-  matchesPlayed     Int?
-  wins              Int?
-  mvpCount          Int?
   favoriteWeapon    String?
   favoriteCharacter String?
   favoritePet       String?
+  guildStanding     String?  @default("Active Roster")
+  
+  // Device Rig Specs
   device            String?
+  deviceBrand       String?
+  ram               String?
+  refreshRate       String?
+  
+  // Screenshots
+  profileScreenshot String?
   
   // Social Links
   youtube           String?
   instagram         String?
   discord           String?
-  facebook          String?
 
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt

@@ -10,7 +10,6 @@ import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
 import Button from "@/components/ui/Button";
 import GraphicsSettings from "@/components/ui/GraphicsSettings";
-import SoundToggle from "@/components/ui/SoundToggle";
 import PerformanceToggle from "@/components/ui/PerformanceToggle";
 
 export default function Navbar() {
@@ -98,7 +97,6 @@ export default function Navbar() {
           {/* Desktop Right */}
           <div className="hidden md:flex items-center gap-2">
             <GraphicsSettings />
-            <SoundToggle />
             <PerformanceToggle />
             
             {siteConfig.links.youtube && (
@@ -180,7 +178,6 @@ export default function Navbar() {
               <div className="border-t border-dragon-neon/10 pt-4 mt-4 flex items-center justify-between">
                 <div className="flex items-center gap-1.5">
                   <GraphicsSettings />
-                  <SoundToggle />
                   <PerformanceToggle />
                 </div>
                 <div className="flex items-center gap-3">

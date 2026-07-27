@@ -2,7 +2,7 @@ import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
 
 const SECRET = new TextEncoder().encode(
-  process.env.AUTH_SECRET || "dragon-up-dev-secret-change-me"
+  process.env.AUTH_SECRET || "dragon-up-dev-secret-key-change-in-production"
 );
 
 const SESSION_COOKIE = "dragon-up-session";

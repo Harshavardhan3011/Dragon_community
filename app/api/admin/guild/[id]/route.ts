@@ -17,25 +17,29 @@ const updateGuildMemberSchema = z.object({
   displayOrder: z.number().int().optional(),
   isActive: z.boolean().optional(),
   
-  // Profile stats and info
+  // Profile info
   country: z.string().max(100).optional().nullable(),
   about: z.string().max(1000).optional().nullable(),
-  achievements: z.string().max(1000).optional().nullable(),
   rank: z.string().max(100).optional().nullable(),
   level: z.number().int().nonnegative().optional().nullable(),
-  matchesPlayed: z.number().int().nonnegative().optional().nullable(),
-  wins: z.number().int().nonnegative().optional().nullable(),
-  mvpCount: z.number().int().nonnegative().optional().nullable(),
   favoriteWeapon: z.string().max(100).optional().nullable(),
   favoriteCharacter: z.string().max(100).optional().nullable(),
   favoritePet: z.string().max(100).optional().nullable(),
+  guildStanding: z.string().max(100).optional().nullable(),
+  
+  // Device Rig Specs
   device: z.string().max(100).optional().nullable(),
+  deviceBrand: z.string().max(100).optional().nullable(),
+  ram: z.string().max(50).optional().nullable(),
+  refreshRate: z.string().max(50).optional().nullable(),
+  
+  // Screenshot
+  profileScreenshot: z.string().max(500).optional().nullable(),
   
   // Social Links
-  youtube: z.string().url("Please enter a valid URL").optional().or(z.literal("")).nullable(),
-  instagram: z.string().url("Please enter a valid URL").optional().or(z.literal("")).nullable(),
-  discord: z.string().url("Please enter a valid URL").optional().or(z.literal("")).nullable(),
-  facebook: z.string().url("Please enter a valid URL").optional().or(z.literal("")).nullable(),
+  youtube: z.string().optional().or(z.literal("")).nullable(),
+  instagram: z.string().optional().or(z.literal("")).nullable(),
+  discord: z.string().optional().or(z.literal("")).nullable(),
 });
 
 // ─── GET /api/admin/guild/[id] ───────────────────────────────────────
@@ -160,14 +164,8 @@ export async function PATCH(
         ...(data.isActive !== undefined && { isActive: data.isActive }),
         ...(data.country !== undefined && { country: data.country ? sanitizeInput(data.country) : null }),
         ...(data.about !== undefined && { about: data.about ? sanitizeInput(data.about) : null }),
-        ...(data.achievements !== undefined && {
-          achievements: data.achievements ? sanitizeInput(data.achievements) : null,
-        }),
         ...(data.rank !== undefined && { rank: data.rank ? sanitizeInput(data.rank) : null }),
         ...(data.level !== undefined && { level: data.level }),
-        ...(data.matchesPlayed !== undefined && { matchesPlayed: data.matchesPlayed }),
-        ...(data.wins !== undefined && { wins: data.wins }),
-        ...(data.mvpCount !== undefined && { mvpCount: data.mvpCount }),
         ...(data.favoriteWeapon !== undefined && {
           favoriteWeapon: data.favoriteWeapon ? sanitizeInput(data.favoriteWeapon) : null,
         }),
@@ -177,11 +175,23 @@ export async function PATCH(
         ...(data.favoritePet !== undefined && {
           favoritePet: data.favoritePet ? sanitizeInput(data.favoritePet) : null,
         }),
+        ...(data.guildStanding !== undefined && {
+          guildStanding: data.guildStanding ? sanitizeInput(data.guildStanding) : "Active Roster",
+        }),
         ...(data.device !== undefined && { device: data.device ? sanitizeInput(data.device) : null }),
+        ...(data.deviceBrand !== undefined && {
+          deviceBrand: data.deviceBrand ? sanitizeInput(data.deviceBrand) : null,
+        }),
+        ...(data.ram !== undefined && { ram: data.ram ? sanitizeInput(data.ram) : null }),
+        ...(data.refreshRate !== undefined && {
+          refreshRate: data.refreshRate ? sanitizeInput(data.refreshRate) : null,
+        }),
+        ...(data.profileScreenshot !== undefined && {
+          profileScreenshot: data.profileScreenshot ? sanitizeInput(data.profileScreenshot) : null,
+        }),
         ...(data.youtube !== undefined && { youtube: data.youtube ? sanitizeInput(data.youtube) : null }),
         ...(data.instagram !== undefined && { instagram: data.instagram ? sanitizeInput(data.instagram) : null }),
         ...(data.discord !== undefined && { discord: data.discord ? sanitizeInput(data.discord) : null }),
-        ...(data.facebook !== undefined && { facebook: data.facebook ? sanitizeInput(data.facebook) : null }),
       },
     });
 

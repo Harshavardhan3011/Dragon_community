@@ -9,7 +9,6 @@ import { siteConfig } from "@/config/site";
 
 // Phase 2 custom providers
 import PerformanceProvider from "@/components/providers/PerformanceProvider";
-import AudioProvider from "@/components/providers/AudioProvider";
 import AnimationProvider from "@/components/providers/AnimationProvider";
 import ThreeProvider from "@/components/providers/ThreeProvider";
 
@@ -27,6 +26,14 @@ export const metadata: Metadata = {
   keywords: ["Dragon Up", "Free Fire", "PC Gaming", "Gaming Community", "Livestream", "Gaming Highlights", "Gaming Tournaments"],
   authors: [{ name: siteConfig.creator }],
   creator: siteConfig.creator,
+  icons: {
+    icon: [
+      { url: "/logos/DragonProfile.jpg" },
+      { url: "/logos/DragonProfile.jpg", type: "image/jpeg" },
+    ],
+    shortcut: "/logos/DragonProfile.jpg",
+    apple: "/logos/DragonProfile.jpg",
+  },
   openGraph: {
     type: "website",
     locale: "en_US",
@@ -34,13 +41,13 @@ export const metadata: Metadata = {
     siteName: siteConfig.name,
     title: `${siteConfig.name} | Free Fire & PC Gaming Community`,
     description: "Join Dragon Up for Free Fire gameplay, PC gaming adventures, livestreams, highlights, community updates, and future gaming events.",
-    images: [{ url: "/images/hero-bg.png", width: 1200, height: 630, alt: "Dragon Up Gaming Community" }],
+    images: [{ url: "/logos/DragonProfile.jpg", width: 800, height: 800, alt: "Dragon Up Gaming Logo" }],
   },
   twitter: {
     card: "summary_large_image",
     title: `${siteConfig.name} | Free Fire & PC Gaming Community`,
     description: "Join Dragon Up for Free Fire gameplay, PC gaming adventures, and future gaming events.",
-    images: ["/images/hero-bg.png"],
+    images: ["/logos/DragonProfile.jpg"],
   },
   robots: { index: true, follow: true },
 };
@@ -60,18 +67,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <GamingBackground />
         <ToastProvider>
           <PerformanceProvider>
-            <AudioProvider>
-              <AnimationProvider>
-                <ThreeProvider>
-                  <LoadingScreen />
-                  <CinematicIntro />
-                  <CustomCursor />
-                  <Navbar />
-                  <main id="main-content">{children}</main>
-                  <Footer />
-                </ThreeProvider>
-              </AnimationProvider>
-            </AudioProvider>
+            <AnimationProvider>
+              <ThreeProvider>
+                <LoadingScreen />
+                <CinematicIntro />
+                <CustomCursor />
+                <Navbar />
+                <main id="main-content">{children}</main>
+                <Footer />
+              </ThreeProvider>
+            </AnimationProvider>
           </PerformanceProvider>
         </ToastProvider>
       </body>
