@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { verifySession } from "@/lib/auth";
@@ -186,6 +187,7 @@ export async function POST(req: NextRequest) {
       },
     });
 
+    revalidatePath("/guild");
     return NextResponse.json({ success: true, data: member }, { status: 201 });
   } catch (err) {
     console.error("POST /api/admin/guild error:", err);

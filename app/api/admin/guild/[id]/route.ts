@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { verifySession } from "@/lib/auth";
@@ -195,6 +196,7 @@ export async function PATCH(
       },
     });
 
+    revalidatePath("/guild");
     return NextResponse.json({ success: true, data: updated });
   } catch (err) {
     console.error("PATCH /api/admin/guild/[id] error:", err);
@@ -225,6 +227,7 @@ export async function DELETE(
 
     await db.guildMember.delete({ where: { id } });
 
+    revalidatePath("/guild");
     return NextResponse.json({ success: true, message: "Guild member deleted successfully." });
   } catch (err) {
     console.error("DELETE /api/admin/guild/[id] error:", err);
