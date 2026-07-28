@@ -187,7 +187,7 @@ export default function AdminTeamPage() {
   const inactiveCount = members.filter((m) => !m.isActive).length;
 
   return (
-    <div className="p-8">
+    <div className="p-8 min-w-0 w-full">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
         <div>
@@ -244,7 +244,7 @@ export default function AdminTeamPage() {
 
       {/* Filters */}
       <div className="glass-card rounded-xl p-4 mb-6 flex flex-col md:flex-row gap-3">
-        <div className="flex-1 relative">
+        <div className="flex-1 min-w-0 relative">
           <Input
             placeholder="Search by name, role, bio, favorite game or skills..."
             value={search}
@@ -300,9 +300,9 @@ export default function AdminTeamPage() {
         />
       ) : (
         <>
-          <div className="glass-card rounded-xl overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm" aria-label="Team member list table">
+          <div className="w-full max-w-full min-w-0 glass-card rounded-xl overflow-hidden">
+            <div className="w-full overflow-x-auto min-w-0">
+              <table className="w-full text-sm min-w-[750px]" aria-label="Team member list table">
                 <thead>
                   <tr className="border-b border-dragon-neon/10">
                     {[
@@ -312,7 +312,6 @@ export default function AdminTeamPage() {
                       "Skills",
                       "Active",
                       "Display Order",
-                      "Actions",
                     ].map((h) => (
                       <th
                         key={h}
@@ -321,6 +320,9 @@ export default function AdminTeamPage() {
                         {h}
                       </th>
                     ))}
+                    <th className="px-5 py-3.5 text-left text-xs font-heading uppercase tracking-wider text-dragon-text-muted whitespace-nowrap sticky right-0 bg-dragon-bg-800 z-10 border-l border-dragon-neon/10 shadow-md">
+                      Actions
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
@@ -409,7 +411,7 @@ export default function AdminTeamPage() {
                       </td>
 
                       {/* Actions */}
-                      <td className="px-5 py-4 whitespace-nowrap">
+                      <td className="px-5 py-4 whitespace-nowrap sticky right-0 bg-dragon-bg-800/95 backdrop-blur-sm z-10 border-l border-dragon-neon/10 shadow-md">
                         <div className="flex gap-1.5">
                           <button
                             onClick={() => {

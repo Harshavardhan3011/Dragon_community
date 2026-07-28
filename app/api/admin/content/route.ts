@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { requireRole } from "@/lib/auth";
@@ -135,6 +136,15 @@ export async function POST(req: NextRequest) {
         publishedAt: data.status === "PUBLISHED" ? new Date() : null,
       },
     });
+
+    // Revalidate public news pages
+    try {
+      revalidatePath("/news");
+      revalidatePath(`/news/${article.slug}`);
+      revalidatePath("/");
+    } catch (e) {
+      console.warn("Revalidation failed:", e);
+    }
 
     return NextResponse.json({ success: true, data: article }, { status: 201 });
   } catch {

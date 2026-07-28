@@ -25,7 +25,7 @@ export default async function AdminDashboardPage() {
     ]);
 
     return (
-      <div className="p-8">
+      <div className="p-8 min-w-0 w-full">
         <div className="mb-8">
           <p className="text-xs text-dragon-text-muted font-heading uppercase tracking-wider mb-1">
             Content Manager Portal
@@ -57,7 +57,7 @@ export default async function AdminDashboardPage() {
     ]);
 
     return (
-      <div className="p-8">
+      <div className="p-8 min-w-0 w-full">
         <div className="mb-8">
           <p className="text-xs text-dragon-text-muted font-heading uppercase tracking-wider mb-1">
             Guild Manager Portal
@@ -102,7 +102,7 @@ export default async function AdminDashboardPage() {
   };
 
   return (
-    <div className="p-8">
+    <div className="p-8 min-w-0 w-full">
       <div className="mb-8">
         <p className="text-xs text-dragon-text-muted font-heading uppercase tracking-wider mb-1">
           Super Admin Portal
@@ -127,7 +127,7 @@ export default async function AdminDashboardPage() {
       </div>
 
       {/* Recent enquiries */}
-      <div className="glass-card rounded-xl overflow-hidden">
+      <div className="w-full max-w-full min-w-0 glass-card rounded-xl overflow-hidden">
         <div className="p-6 border-b border-dragon-neon/10 flex justify-between items-center">
           <h2 className="font-heading font-bold text-dragon-text">Recent Contact Enquiries</h2>
         </div>
@@ -137,7 +137,7 @@ export default async function AdminDashboardPage() {
             <p>No enquiries yet. Contact form submissions will appear here.</p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto min-w-0 w-full">
             <table className="w-full text-sm" aria-label="Recent enquiries">
               <thead>
                 <tr className="border-b border-dragon-neon/10">

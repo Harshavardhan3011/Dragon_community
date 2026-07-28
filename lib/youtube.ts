@@ -209,6 +209,21 @@ export async function getChannelInfo() {
   };
 }
 
+// ─── Thumbnail Extraction Helper ────────────────────────────────────
+export function extractThumbnail(thumbnails: any, videoId?: string): string {
+  if (thumbnails) {
+    if (thumbnails.maxres?.url) return thumbnails.maxres.url;
+    if (thumbnails.standard?.url) return thumbnails.standard.url;
+    if (thumbnails.high?.url) return thumbnails.high.url;
+    if (thumbnails.medium?.url) return thumbnails.medium.url;
+    if (thumbnails.default?.url) return thumbnails.default.url;
+  }
+  if (videoId && videoId.trim().length > 0) {
+    return `https://i.ytimg.com/vi/${videoId.trim()}/hqdefault.jpg`;
+  }
+  return "/images/videos/placeholder.jpg";
+}
+
 export async function getVideosList(maxResults = 24) {
   const channelInfo = await getChannelInfo();
   if (!channelInfo.uploadsPlaylistId) {
@@ -246,7 +261,7 @@ export async function getVideosList(maxResults = 24) {
       title: item.snippet.title,
       description: item.snippet.description,
       publishedAt: item.snippet.publishedAt,
-      thumbnail: item.snippet.thumbnails?.maxres?.url || item.snippet.thumbnails?.high?.url || item.snippet.thumbnails?.medium?.url,
+      thumbnail: extractThumbnail(item.snippet?.thumbnails || details?.snippet?.thumbnails, videoId),
       duration: durationInfo.formatted,
       durationSeconds: durationInfo.seconds,
       views: parseInt(details?.statistics?.viewCount || "0", 10),
@@ -267,7 +282,7 @@ export async function getPlaylistsList() {
     id: item.id,
     title: item.snippet.title,
     description: item.snippet.description,
-    thumbnail: item.snippet.thumbnails?.high?.url || item.snippet.thumbnails?.medium?.url,
+    thumbnail: extractThumbnail(item.snippet?.thumbnails, item.id),
     videoCount: parseInt(item.contentDetails?.itemCount || "0", 10),
     publishedAt: item.snippet.publishedAt,
   }));
@@ -285,12 +300,13 @@ export async function getLiveStream() {
 
   const item = data?.items?.[0];
   if (!item) return null;
+  const videoId = item.id?.videoId || item.id;
 
   return {
-    id: item.id.videoId,
+    id: videoId,
     title: item.snippet.title,
     description: item.snippet.description,
-    thumbnail: item.snippet.thumbnails?.high?.url || item.snippet.thumbnails?.medium?.url,
+    thumbnail: extractThumbnail(item.snippet?.thumbnails, videoId),
     publishedAt: item.snippet.publishedAt,
   };
 }
@@ -306,13 +322,16 @@ export async function getUpcomingStream() {
   });
 
   const items = data?.items || [];
-  return items.map((item: any) => ({
-    id: item.id.videoId,
-    title: item.snippet.title,
-    description: item.snippet.description,
-    thumbnail: item.snippet.thumbnails?.high?.url || item.snippet.thumbnails?.medium?.url,
-    publishedAt: item.snippet.publishedAt,
-  }));
+  return items.map((item: any) => {
+    const videoId = item.id?.videoId || item.id;
+    return {
+      id: videoId,
+      title: item.snippet.title,
+      description: item.snippet.description,
+      thumbnail: extractThumbnail(item.snippet?.thumbnails, videoId),
+      publishedAt: item.snippet.publishedAt,
+    };
+  });
 }
 
 export async function searchChannelVideos(query: string) {
@@ -328,7 +347,7 @@ export async function searchChannelVideos(query: string) {
   const items = data?.items || [];
   if (items.length === 0) return [];
 
-  const videoIds = items.map((item: any) => item.id.videoId).filter(Boolean);
+  const videoIds = items.map((item: any) => item.id?.videoId || item.id).filter(Boolean);
   if (videoIds.length === 0) return [];
 
   // Fetch view count statistics for search results
@@ -340,7 +359,7 @@ export async function searchChannelVideos(query: string) {
   const detailItems = videosData?.items || [];
 
   return items.map((item: any) => {
-    const videoId = item.id.videoId;
+    const videoId = item.id?.videoId || item.id;
     const details = detailItems.find((d: any) => d.id === videoId);
     const rawDuration = details?.contentDetails?.duration || "PT0S";
     const durationInfo = parseDuration(rawDuration);
@@ -350,7 +369,7 @@ export async function searchChannelVideos(query: string) {
       title: item.snippet.title,
       description: item.snippet.description,
       publishedAt: item.snippet.publishedAt,
-      thumbnail: item.snippet.thumbnails?.high?.url || item.snippet.thumbnails?.medium?.url,
+      thumbnail: extractThumbnail(item.snippet?.thumbnails || details?.snippet?.thumbnails, videoId),
       duration: durationInfo.formatted,
       durationSeconds: durationInfo.seconds,
       views: parseInt(details?.statistics?.viewCount || "0", 10),

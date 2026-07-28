@@ -7,6 +7,7 @@ import GamingCategories from "@/components/home/GamingCategories";
 import CommunityPreview from "@/components/home/CommunityPreview";
 import WhyDragonUp from "@/components/home/WhyDragonUp";
 import SocialSection from "@/components/home/SocialSection";
+import LatestNewsSection from "@/components/home/LatestNewsSection";
 import NewsletterSection from "@/components/home/NewsletterSection";
 import CTASection from "@/components/home/CTASection";
 import { siteConfig } from "@/config/site";
@@ -27,6 +28,7 @@ export default function HomePage() {
       <CommunityPreview />
       <WhyDragonUp />
       <SocialSection />
+      <LatestNewsSection />
       <NewsletterSection />
       <CTASection />
     </PageTransition>

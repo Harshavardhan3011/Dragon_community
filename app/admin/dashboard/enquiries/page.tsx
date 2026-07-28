@@ -104,7 +104,7 @@ export default function AdminEnquiriesPage() {
   };
 
   return (
-    <div className="p-8">
+    <div className="p-8 min-w-0 w-full">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
         <div>
           <h1 className="font-heading text-2xl font-bold text-dragon-text mb-1">Enquiries</h1>
@@ -118,7 +118,7 @@ export default function AdminEnquiriesPage() {
 
       {/* Filter and Search controls */}
       <div className="glass-card rounded-xl p-6 mb-8 flex flex-col md:flex-row gap-4">
-        <div className="flex-1 relative">
+        <div className="flex-1 min-w-0 relative">
           <Input
             placeholder="Search by name, email, subject, or reference ID..."
             value={search}
@@ -166,27 +166,30 @@ export default function AdminEnquiriesPage() {
           }
         />
       ) : (
-        <div className="glass-card rounded-xl overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm" aria-label="Contact enquiries">
+        <div className="w-full max-w-full min-w-0 glass-card rounded-xl overflow-hidden">
+          <div className="w-full overflow-x-auto min-w-0">
+            <table className="w-full text-sm min-w-[700px]" aria-label="Contact enquiries">
               <thead>
                 <tr className="border-b border-dragon-neon/10">
-                  {["Reference ID", "Name", "Email", "Category", "Subject", "Status", "Date", "Actions"].map((h) => (
-                    <th key={h} className="px-6 py-4 text-left text-xs font-heading uppercase tracking-wider text-dragon-text-muted">
+                  {["Reference ID", "Name", "Email", "Category", "Subject", "Status", "Date"].map((h) => (
+                    <th key={h} className="px-6 py-4 text-left text-xs font-heading uppercase tracking-wider text-dragon-text-muted whitespace-nowrap">
                       {h}
                     </th>
                   ))}
+                  <th className="px-6 py-4 text-left text-xs font-heading uppercase tracking-wider text-dragon-text-muted whitespace-nowrap sticky right-0 bg-dragon-bg-800 z-10 border-l border-dragon-neon/10 shadow-md">
+                    Actions
+                  </th>
                 </tr>
               </thead>
               <tbody>
                 {filteredEnquiries.map((eq) => (
                   <tr key={eq.id} className="border-b border-dragon-neon/5 hover:bg-dragon-neon/3 transition-colors">
-                    <td className="px-6 py-4 font-heading text-xs text-dragon-neon">{eq.reference}</td>
-                    <td className="px-6 py-4 text-dragon-text font-medium">{eq.name}</td>
-                    <td className="px-6 py-4 text-dragon-text-secondary">{eq.email}</td>
-                    <td className="px-6 py-4 text-dragon-text-secondary capitalize">{eq.type}</td>
+                    <td className="px-6 py-4 font-heading text-xs text-dragon-neon whitespace-nowrap">{eq.reference}</td>
+                    <td className="px-6 py-4 text-dragon-text font-medium whitespace-nowrap">{eq.name}</td>
+                    <td className="px-6 py-4 text-dragon-text-secondary whitespace-nowrap">{eq.email}</td>
+                    <td className="px-6 py-4 text-dragon-text-secondary capitalize whitespace-nowrap">{eq.type}</td>
                     <td className="px-6 py-4 text-dragon-text-secondary max-w-xs truncate">{eq.subject}</td>
-                    <td className="px-6 py-4">
+                    <td className="px-6 py-4 whitespace-nowrap">
                       <span className={`px-2.5 py-0.5 rounded text-[10px] font-heading uppercase tracking-wider ${statusColors[eq.status] || statusColors.NEW}`}>
                         {eq.status}
                       </span>
@@ -194,7 +197,7 @@ export default function AdminEnquiriesPage() {
                     <td className="px-6 py-4 text-dragon-text-muted whitespace-nowrap">
                       {formatDate(eq.createdAt)}
                     </td>
-                    <td className="px-6 py-4">
+                    <td className="px-6 py-4 whitespace-nowrap sticky right-0 bg-dragon-bg-800/95 backdrop-blur-sm z-10 border-l border-dragon-neon/10 shadow-md">
                       <Button variant="secondary" size="sm" onClick={() => setSelectedEnquiry(eq)}>
                         <Eye className="w-3.5 h-3.5 mr-1" />
                         View

@@ -6,6 +6,7 @@ export const mainNavItems: NavItem[] = [
   { label: "Team", href: "/team" },
   { label: "Guild", href: "/guild" },
   { label: "Videos", href: "/youtube" },
+  { label: "News", href: "/news" },
   { label: "Contact", href: "/contact" },
 ];
 
@@ -26,6 +27,7 @@ export const footerQuickLinks: NavItem[] = [
   { label: "Team", href: "/team" },
   { label: "Guild", href: "/guild" },
   { label: "Videos", href: "/youtube" },
+  { label: "News", href: "/news" },
   { label: "Contact", href: "/contact" },
 ];
 

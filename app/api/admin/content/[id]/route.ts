@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { requireRole } from "@/lib/auth";
@@ -119,6 +120,18 @@ export async function PATCH(
       },
     });
 
+    // Revalidate public news pages (old slug + new slug + index)
+    try {
+      revalidatePath("/news");
+      revalidatePath(`/news/${existing.slug}`);
+      if (updated.slug !== existing.slug) {
+        revalidatePath(`/news/${updated.slug}`);
+      }
+      revalidatePath("/");
+    } catch (e) {
+      console.warn("Revalidation failed:", e);
+    }
+
     return NextResponse.json({ success: true, data: updated });
   } catch {
     return NextResponse.json(
@@ -147,6 +160,15 @@ export async function DELETE(
     }
 
     await db.newsArticle.delete({ where: { id } });
+
+    // Revalidate public news pages
+    try {
+      revalidatePath("/news");
+      revalidatePath(`/news/${existing.slug}`);
+      revalidatePath("/");
+    } catch (e) {
+      console.warn("Revalidation failed:", e);
+    }
 
     return NextResponse.json({ success: true, message: "Content deleted successfully." });
   } catch {
