@@ -217,12 +217,12 @@ export default async function ArticleDetailPage({ params }: ArticleDetailPagePro
 
           {/* Cover Image Container */}
           {article.coverImage && (
-            <div className="relative rounded-2xl overflow-hidden mb-10 bg-dragon-bg-600 aspect-video max-h-[460px] shadow-2xl shadow-black/50 border border-dragon-neon/15">
+            <div className="relative rounded-2xl overflow-hidden mb-10 bg-dragon-bg-900/90 flex items-center justify-center max-h-[600px] shadow-2xl shadow-black/50 border border-dragon-neon/15 p-2 sm:p-4">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={article.coverImage}
                 alt={article.title}
-                className="w-full h-full object-cover"
+                className="w-full h-auto max-h-[560px] object-contain rounded-xl"
               />
             </div>
           )}
@@ -266,13 +266,13 @@ export default async function ArticleDetailPage({ params }: ArticleDetailPagePro
                     href={`/news/${rel.slug}`}
                     className="group glass-card rounded-xl overflow-hidden flex flex-col border border-dragon-neon/10 hover:border-dragon-neon/40 transition-all duration-300"
                   >
-                    <div className="relative h-36 bg-dragon-bg-600 overflow-hidden">
+                    <div className="relative h-44 bg-dragon-bg-900/90 flex items-center justify-center overflow-hidden p-1">
                       {rel.coverImage ? (
                         /* eslint-disable-next-line @next/next/no-img-element */
                         <img
                           src={rel.coverImage}
                           alt={rel.title}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                          className="w-full h-full object-contain"
                         />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-dragon-bg-800 to-dragon-bg-700">

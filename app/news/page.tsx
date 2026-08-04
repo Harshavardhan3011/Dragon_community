@@ -155,13 +155,13 @@ export default async function NewsPage({ searchParams }: NewsPageProps) {
                     className="group glass-card rounded-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 border border-dragon-neon/20 hover:border-dragon-neon/50 transition-all duration-300 shadow-xl shadow-black/40"
                   >
                     {/* Hero Image */}
-                    <div className="lg:col-span-7 relative min-h-[280px] sm:min-h-[360px] bg-dragon-bg-600 overflow-hidden">
+                    <div className="lg:col-span-7 relative min-h-[280px] sm:min-h-[360px] bg-dragon-bg-900/90 flex items-center justify-center overflow-hidden p-2">
                       {featuredArticle.coverImage ? (
                         /* eslint-disable-next-line @next/next/no-img-element */
                         <img
                           src={featuredArticle.coverImage}
                           alt={featuredArticle.title}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                          className="w-full h-full max-h-[420px] object-contain"
                         />
                       ) : (
                         <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-dragon-bg-800 to-dragon-bg-700 p-8 text-center">
@@ -231,13 +231,13 @@ export default async function NewsPage({ searchParams }: NewsPageProps) {
                     className="group glass-card rounded-xl overflow-hidden flex flex-col border border-dragon-neon/10 hover:border-dragon-neon/40 transition-all duration-300"
                   >
                     {/* Cover image container */}
-                    <div className="relative h-48 bg-dragon-bg-600 overflow-hidden">
+                    <div className="relative h-48 bg-dragon-bg-900/90 flex items-center justify-center overflow-hidden p-1">
                       {article.coverImage ? (
                         /* eslint-disable-next-line @next/next/no-img-element */
                         <img
                           src={article.coverImage}
                           alt={article.title}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                          className="w-full h-full object-contain"
                         />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-dragon-bg-800 to-dragon-bg-700">

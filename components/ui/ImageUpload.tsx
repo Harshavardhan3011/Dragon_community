@@ -191,7 +191,7 @@ export default function ImageUpload({
             <img
               src={currentUrl}
               alt="Uploaded Preview"
-              className="w-full h-full object-cover"
+              className="w-full h-full object-contain"
               onError={(e) => {
                 // Fallback icon on image load error
                 (e.target as HTMLElement).style.display = "none";

@@ -65,13 +65,13 @@ export default async function LatestNewsSection() {
               className="group glass-card rounded-xl overflow-hidden flex flex-col border border-dragon-neon/10 hover:border-dragon-neon/40 transition-all duration-300 shadow-lg shadow-black/20"
             >
               {/* Image */}
-              <div className="relative h-44 bg-dragon-bg-600 overflow-hidden">
+              <div className="relative h-48 bg-dragon-bg-900/90 flex items-center justify-center overflow-hidden p-1">
                 {article.coverImage ? (
                   /* eslint-disable-next-line @next/next/no-img-element */
                   <img
                     src={article.coverImage}
                     alt={article.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    className="w-full h-full object-contain"
                   />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-dragon-bg-800 to-dragon-bg-700">

@@ -29,12 +29,12 @@ export default function ContentPreview({ isOpen, onClose, item }: ContentPreview
       <div className="space-y-6">
         {/* Cover Image */}
         {item.coverImage && (
-          <div className="relative rounded-xl overflow-hidden h-48 bg-dragon-bg-600">
+          <div className="relative rounded-xl overflow-hidden min-h-[200px] max-h-[360px] bg-dragon-bg-900/90 flex items-center justify-center p-2 border border-dragon-neon/15">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={item.coverImage}
               alt={item.title}
-              className="w-full h-full object-cover"
+              className="w-full h-auto max-h-[340px] object-contain rounded-lg"
               onError={(e) => {
                 (e.target as HTMLImageElement).style.display = "none";
               }}
