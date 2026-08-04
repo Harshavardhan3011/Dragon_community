@@ -6,6 +6,7 @@ import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Textarea from "@/components/ui/Textarea";
 import Select from "@/components/ui/Select";
+import ImageUpload from "@/components/ui/ImageUpload";
 import { useToast } from "@/components/ui/Toast";
 import { Loader2 } from "lucide-react";
 
@@ -314,24 +315,18 @@ export default function ContentEditor({
           </div>
         </div>
 
-        {/* Cover Image URL */}
-        <div>
-          <label className="block text-sm font-medium text-dragon-text-secondary mb-1.5">
-            Cover Image URL
-          </label>
-          <Input
-            id="content-cover"
-            placeholder="https://..."
-            value={form.coverImage}
-            onChange={(e) =>
-              setForm((prev) => ({ ...prev, coverImage: e.target.value }))
-            }
-            disabled={saving}
-          />
-          {errors.coverImage && (
-            <p className="text-red-400 text-xs mt-1">{errors.coverImage}</p>
-          )}
-        </div>
+        {/* Cover Image Upload */}
+        <ImageUpload
+          bucket="news"
+          label="Cover Image"
+          value={form.coverImage}
+          onChange={(url) =>
+            setForm((prev) => ({ ...prev, coverImage: url }))
+          }
+          disabled={saving}
+          error={errors.coverImage}
+          aspectRatio="video"
+        />
 
         {/* Excerpt */}
         <div>

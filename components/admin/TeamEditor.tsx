@@ -5,6 +5,7 @@ import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Textarea from "@/components/ui/Textarea";
+import ImageUpload from "@/components/ui/ImageUpload";
 import { useToast } from "@/components/ui/Toast";
 import { Loader2 } from "lucide-react";
 
@@ -223,20 +224,16 @@ export default function TeamEditor({
           {errors.bio && <p className="text-red-400 text-xs mt-1">{errors.bio}</p>}
         </div>
 
-        {/* Image path & Favorite game (row) */}
+        {/* Avatar Image Upload & Favorite Game (row) */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label className="block text-sm font-medium text-dragon-text-secondary mb-1.5">
-              Avatar Image Path / URL
-            </label>
-            <Input
-              id="team-image"
-              placeholder="e.g. /images/team/founder.png"
-              value={form.image}
-              onChange={(e) => setForm((prev) => ({ ...prev, image: e.target.value }))}
-              disabled={saving}
-            />
-          </div>
+          <ImageUpload
+            bucket="team"
+            label="Avatar Image"
+            value={form.image}
+            onChange={(url) => setForm((prev) => ({ ...prev, image: url }))}
+            disabled={saving}
+            aspectRatio="square"
+          />
 
           <div>
             <label className="block text-sm font-medium text-dragon-text-secondary mb-1.5">

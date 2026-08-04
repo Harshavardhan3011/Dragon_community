@@ -1,13 +1,17 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Shield, User } from "lucide-react";
+import { Shield, User, Menu } from "lucide-react";
 
 interface UserProfile {
   id: string;
   name: string | null;
   email: string;
   role: "SUPER_ADMIN" | "CONTENT_MANAGER" | "GUILD_MANAGER";
+}
+
+interface AdminHeaderProps {
+  onMenuClick?: () => void;
 }
 
 const roleBadges: Record<string, { label: string; style: string }> = {
@@ -25,7 +29,7 @@ const roleBadges: Record<string, { label: string; style: string }> = {
   },
 };
 
-export default function AdminHeader() {
+export default function AdminHeader({ onMenuClick }: AdminHeaderProps) {
   const [user, setUser] = useState<UserProfile | null>(null);
 
   useEffect(() => {
@@ -42,10 +46,19 @@ export default function AdminHeader() {
   const badge = user ? roleBadges[user.role] || roleBadges.CONTENT_MANAGER : roleBadges.SUPER_ADMIN;
 
   return (
-    <header className="h-14 shrink-0 flex items-center justify-between px-6 border-b border-dragon-neon/10 bg-dragon-bg-800/60 backdrop-blur-sm z-40">
-      {/* Left: Portal title & Role Badge */}
+    <header className="h-14 shrink-0 flex items-center justify-between px-4 sm:px-6 border-b border-dragon-neon/10 bg-dragon-bg-800/60 backdrop-blur-sm z-40">
+      {/* Left: Hamburger (mobile) + Portal title + Role Badge */}
       <div className="flex items-center gap-3">
-        <Shield className="w-4 h-4 text-dragon-neon" aria-hidden="true" />
+        {/* Mobile hamburger — only shown on <lg */}
+        <button
+          onClick={onMenuClick}
+          className="lg:hidden p-2 -ml-1 rounded-lg text-dragon-text-secondary hover:text-dragon-neon hover:bg-dragon-neon/10 transition-all cursor-pointer"
+          aria-label="Open navigation menu"
+        >
+          <Menu className="w-5 h-5" />
+        </button>
+
+        <Shield className="w-4 h-4 text-dragon-neon hidden sm:block" aria-hidden="true" />
         <span className="font-heading text-xs uppercase tracking-widest text-dragon-text-muted hidden sm:inline">
           Dragon Up Portal
         </span>
@@ -55,16 +68,16 @@ export default function AdminHeader() {
       </div>
 
       {/* Right: User identity & active session status */}
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-3 sm:gap-4">
         {user && (
           <div className="flex items-center gap-2 text-sm text-dragon-text-secondary">
             <User className="w-4 h-4 text-dragon-text-muted" />
-            <span className="font-semibold text-dragon-text text-xs">
+            <span className="font-semibold text-dragon-text text-xs truncate max-w-[120px] sm:max-w-none">
               {user.name || user.email}
             </span>
           </div>
         )}
-        <div className="flex items-center gap-2 border-l border-dragon-neon/10 pl-4">
+        <div className="flex items-center gap-2 border-l border-dragon-neon/10 pl-3 sm:pl-4">
           <span className="w-1.5 h-1.5 rounded-full bg-dragon-neon animate-pulse" aria-hidden="true" />
           <span className="text-xs text-dragon-text-muted font-heading uppercase tracking-wider hidden md:inline">
             Secure Session

@@ -86,7 +86,7 @@ export default function GuildClient({ initialMembers }: GuildClientProps) {
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.1 }}
-            className="font-heading text-4xl sm:text-5xl md:text-6xl font-bold text-dragon-text tracking-tight mb-4"
+          className="font-heading text-4xl sm:text-5xl md:text-6xl font-bold text-dragon-text tracking-tight mb-4 break-words-mobile"
           >
             Dragon Up <span className="gradient-text">Guild</span>
           </motion.h1>
@@ -424,9 +424,9 @@ function GuildMemberCard({
           : "border-dashed border-dragon-emerald/30 hover:border-dragon-emerald/60 shadow-inner"
       } ${
         isLg
-          ? "w-80 p-5 rounded-2xl"
+          ? "w-full max-w-[320px] p-5 rounded-2xl"
           : isMd
-          ? "w-72 p-4.5 rounded-xl"
+          ? "w-full max-w-[288px] p-4.5 rounded-xl"
           : "w-full p-4 rounded-xl"
       }`}
     >

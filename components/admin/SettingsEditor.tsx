@@ -5,8 +5,9 @@ import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Textarea from "@/components/ui/Textarea";
+import ImageUpload from "@/components/ui/ImageUpload";
 import { useToast } from "@/components/ui/Toast";
-import { Loader2, ShieldAlert } from "lucide-react";
+import { Loader2, ShieldAlert, Image as ImageIcon } from "lucide-react";
 
 export interface SettingItem {
   id: string;
@@ -172,18 +173,55 @@ export default function SettingsEditor({
         </div>
 
         {/* Setting Value */}
-        <div>
-          <label className="block text-sm font-medium text-dragon-text-secondary mb-1.5">
-            Setting Value <span className="text-red-400">*</span>
-          </label>
-          <Textarea
-            id="setting-value"
-            placeholder="Enter the text, URL, JSON string, or configuration details..."
-            value={form.value}
-            onChange={(e) => setForm((prev) => ({ ...prev, value: e.target.value }))}
-            rows={5}
-            disabled={saving}
-          />
+        <div className="space-y-3">
+          <div className="flex items-center justify-between">
+            <label className="block text-sm font-medium text-dragon-text-secondary">
+              Setting Value <span className="text-red-400">*</span>
+            </label>
+            <span className="text-xs text-dragon-text-muted">
+              {/logo|banner|image|icon|avatar|asset|hero/i.test(form.key) ? (
+                <span className="text-dragon-neon flex items-center gap-1 font-medium">
+                  <ImageIcon className="w-3.5 h-3.5" /> Image Asset Detected
+                </span>
+              ) : null}
+            </span>
+          </div>
+
+          {/logo|banner|image|icon|avatar|asset|hero/i.test(form.key) ||
+          /\.(png|jpe?g|webp|gif|svg)($|\?)/i.test(form.value) ||
+          form.value.startsWith("/images/") ||
+          form.value.includes("supabase.co/storage") ? (
+            <ImageUpload
+              bucket="site-assets"
+              label="Site Asset Image Upload"
+              value={form.value}
+              onChange={(url) => setForm((prev) => ({ ...prev, value: url }))}
+              disabled={saving}
+              error={errors.value}
+              aspectRatio="video"
+            />
+          ) : (
+            <>
+              <Textarea
+                id="setting-value"
+                placeholder="Enter the text, URL, JSON string, or configuration details..."
+                value={form.value}
+                onChange={(e) => setForm((prev) => ({ ...prev, value: e.target.value }))}
+                rows={5}
+                disabled={saving}
+              />
+              <div className="pt-1">
+                <ImageUpload
+                  bucket="site-assets"
+                  label="Or upload an image asset for this setting:"
+                  value={form.value.startsWith("http") || form.value.startsWith("/images") ? form.value : ""}
+                  onChange={(url) => setForm((prev) => ({ ...prev, value: url }))}
+                  disabled={saving}
+                  aspectRatio="video"
+                />
+              </div>
+            </>
+          )}
           {errors.value && <p className="text-red-400 text-xs mt-1">{errors.value}</p>}
         </div>
 

@@ -25,7 +25,7 @@ export default async function AdminDashboardPage() {
     ]);
 
     return (
-      <div className="p-8 min-w-0 w-full">
+      <div className="p-4 sm:p-6 lg:p-8 min-w-0 w-full">
         <div className="mb-8">
           <p className="text-xs text-dragon-text-muted font-heading uppercase tracking-wider mb-1">
             Content Manager Portal
@@ -57,7 +57,7 @@ export default async function AdminDashboardPage() {
     ]);
 
     return (
-      <div className="p-8 min-w-0 w-full">
+      <div className="p-4 sm:p-6 lg:p-8 min-w-0 w-full">
         <div className="mb-8">
           <p className="text-xs text-dragon-text-muted font-heading uppercase tracking-wider mb-1">
             Guild Manager Portal
@@ -102,7 +102,7 @@ export default async function AdminDashboardPage() {
   };
 
   return (
-    <div className="p-8 min-w-0 w-full">
+    <div className="p-4 sm:p-6 lg:p-8 min-w-0 w-full">
       <div className="mb-8">
         <p className="text-xs text-dragon-text-muted font-heading uppercase tracking-wider mb-1">
           Super Admin Portal

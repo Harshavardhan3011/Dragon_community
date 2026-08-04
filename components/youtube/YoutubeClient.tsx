@@ -421,7 +421,7 @@ export default function YoutubeClient() {
             </h2>
             
             {/* Horizontal scroll container */}
-            <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-thin scrollbar-color scroll-smooth snap-x snap-mandatory">
+            <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-thin scrollbar-color scroll-smooth snap-x snap-mandatory overscroll-x-contain" style={{ WebkitOverflowScrolling: "touch" }}>
               {shorts.map((short) => (
                 <div
                   key={short.id}

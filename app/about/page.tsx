@@ -60,7 +60,7 @@ export default function AboutPage() {
               </p>
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {[
               { title: "Mission", text: "Create a platform where every gamer feels welcome, engaged, and inspired to be their best." },
               { title: "Vision", text: "Build the most passionate gaming community platform in the region, starting with Free Fire and PC gaming." },
@@ -103,7 +103,7 @@ export default function AboutPage() {
 
         {/* Creator Message */}
         <section className="py-16" aria-label="Creator message">
-          <GamingCard className="max-w-3xl mx-auto text-center p-10 md:p-12">
+          <GamingCard className="max-w-3xl mx-auto text-center p-6 sm:p-10 md:p-12">
             <div className="w-20 h-20 rounded-full bg-dragon-neon/15 border-2 border-dragon-neon/30 flex items-center justify-center mx-auto mb-6">
               <svg width="40" height="40" viewBox="0 0 32 32" fill="none" className="text-dragon-neon" aria-hidden="true">
                 <path d="M16 2L4 10l4 6-4 6 12 8 12-8-4-6 4-6L16 2z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" fill="currentColor" fillOpacity="0.2" />

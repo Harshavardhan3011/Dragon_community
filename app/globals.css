@@ -40,6 +40,7 @@ html {
   scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
 }
 
 body {
@@ -396,5 +397,48 @@ thead th {
   outline: 2px solid var(--color-dragon-neon);
   outline-offset: 2px;
   border-radius: 4px;
+}
+
+/* ─── Touch Target Utility ───────────────────────────────────────────── */
+/* Minimum 44×44px for all interactive elements on mobile */
+.touch-target {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+/* ─── Word Break / Overflow for headings ─────────────────────────────── */
+.break-words-mobile {
+  overflow-wrap: break-word;
+  word-break: break-word;
+  hyphens: auto;
+}
+
+/* ─── Responsive Admin Padding Utility ──────────────────────────────── */
+.admin-page-pad {
+  padding: 1rem;
+}
+
+@media (min-width: 640px) {
+  .admin-page-pad {
+    padding: 1.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .admin-page-pad {
+    padding: 2rem;
+  }
+}
+
+/* ─── Mobile Overflow Containment ────────────────────────────────────── */
+/* Prevent any element from causing horizontal page scroll */
+.overflow-x-contain {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+/* ─── Admin Sidebar Lock Scroll ─────────────────────────────────────── */
+body.admin-sidebar-open {
+  overflow: hidden;
 }
 

@@ -6,6 +6,7 @@ import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Textarea from "@/components/ui/Textarea";
 import Select from "@/components/ui/Select";
+import ImageUpload from "@/components/ui/ImageUpload";
 import { useToast } from "@/components/ui/Toast";
 import { Loader2 } from "lucide-react";
 
@@ -466,18 +467,22 @@ export default function GuildEditor({
         {/* Tab 3: Media & Socials */}
         {activeTab === "media" && (
           <div className="space-y-4">
-            <Input
-              label="Profile Image Upload (Avatar Image URL)"
-              placeholder="/images/team/Players_assests/Zoro_acting_leader.png or https://..."
+            <ImageUpload
+              bucket="guild"
+              label="Profile Avatar Image"
               value={form.avatar}
-              onChange={(e) => setForm({ ...form, avatar: e.target.value })}
+              onChange={(url) => setForm((prev) => ({ ...prev, avatar: url }))}
+              disabled={saving}
+              aspectRatio="square"
             />
 
-            <Input
-              label="In-Game Profile Screenshot Upload (Screenshot Image URL)"
-              placeholder="e.g. /images/team/screenshots/player_profile.png or https://..."
+            <ImageUpload
+              bucket="guild"
+              label="In-Game Profile Screenshot"
               value={form.profileScreenshot}
-              onChange={(e) => setForm({ ...form, profileScreenshot: e.target.value })}
+              onChange={(url) => setForm((prev) => ({ ...prev, profileScreenshot: url }))}
+              disabled={saving}
+              aspectRatio="video"
             />
 
             <div className="grid sm:grid-cols-3 gap-4 pt-2">

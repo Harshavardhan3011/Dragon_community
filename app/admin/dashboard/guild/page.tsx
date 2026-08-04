@@ -254,7 +254,7 @@ export default function AdminGuildPage() {
   };
 
   return (
-    <div className="p-8 min-w-0 w-full">
+    <div className="p-4 sm:p-6 lg:p-8 min-w-0 w-full">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
         <div>

@@ -128,7 +128,7 @@ export default function HeroSection() {
               Welcome to Dragon Up
             </Badge>
 
-            <h1 className="font-heading text-5xl sm:text-6xl md:text-7xl font-bold text-dragon-text leading-[1.05] mb-6 tracking-tight">
+            <h1 className="font-heading text-5xl sm:text-6xl md:text-7xl font-bold text-dragon-text leading-[1.05] mb-6 tracking-tight break-words-mobile">
               Rise.{" "}
               <span className="gradient-text">Fight.</span>{" "}
               Dominate.

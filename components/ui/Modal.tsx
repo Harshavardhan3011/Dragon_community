@@ -56,16 +56,16 @@ export default function Modal({
             exit={{ opacity: 0, scale: 0.95, y: 20 }}
             transition={{ duration: 0.2 }}
             className={cn(
-              "relative glass rounded-2xl p-6 md:p-8 max-w-lg w-full max-h-[90vh] overflow-y-auto",
+              "relative glass rounded-2xl p-4 sm:p-6 md:p-8 max-w-lg w-full max-h-[90vh] overflow-y-auto",
               className
             )}
             role="dialog"
             aria-modal="true"
             aria-label={title}
           >
-            <div className="flex items-center justify-between mb-6">
+            <div className="flex items-start justify-between gap-2 mb-6 min-w-0">
               {title && (
-                <h3 className="font-heading text-xl font-bold text-dragon-text">
+                <h3 className="font-heading text-lg sm:text-xl font-bold text-dragon-text leading-snug break-words-mobile">
                   {title}
                 </h3>
               )}
