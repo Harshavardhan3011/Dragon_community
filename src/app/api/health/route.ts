@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { sql } from "@/lib/db";
+import { sql, databaseUrl } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
@@ -15,13 +15,13 @@ const REQUIRED = [
 
 function dbKind() {
   try {
-    const u = new URL(process.env.DATABASE_URL ?? "");
+    const u = new URL(databaseUrl() ?? "");
     const kind = u.hostname.endsWith(".pooler.supabase.com") ? "supabase-pooler" : /^db\..+\.supabase\.co$/.test(u.hostname) ? "supabase-direct (IPv6 only — use the pooler URL)" : "other";
     const region = u.hostname.match(/^aws-\d+-([a-z]+-[a-z]+-\d)\./)?.[1] ?? null;
     const pool = kind === "supabase-pooler" ? (process.env.DB_POOL_MODE === "transaction" ? "transaction" : "session") : null;
     return { kind, region, port: u.port || "5432", pool, has_password: !!u.password };
   } catch {
-    return { kind: process.env.DATABASE_URL ? "unparseable" : "missing" };
+    return { kind: databaseUrl() ? "unparseable" : "missing" };
   }
 }
 
@@ -71,6 +71,9 @@ export async function GET(req: Request) {
     return NextResponse.json(await deep(), { headers: { "cache-control": "no-store" } });
   }
   const env = Object.fromEntries(REQUIRED.map((k) => [k, !!process.env[k]]));
+  env.DATABASE_URL = !!databaseUrl();
+  env.NEXT_PUBLIC_SUPABASE_URL ||= !!process.env.SUPABASE_URL;
+  env.SUPABASE_SECRET_KEY ||= !!process.env.SUPABASE_SERVICE_ROLE_KEY;
   const started = Date.now();
   let db: Record<string, unknown>;
   try {
