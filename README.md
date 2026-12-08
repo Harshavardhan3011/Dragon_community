@@ -75,8 +75,7 @@ Open [http://localhost:3000](http://localhost:3000) to view the live site.
 
 Use these default credentials to test the admin panel (available at `/admin/login`):
 
-- **Email**: `admin@dragonup.com`
-- **Password**: `DragonUp@2025!`
+
 
 ---
 
