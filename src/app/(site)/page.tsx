@@ -72,12 +72,12 @@ export default async function HomePage() {
     pollsFor({ visibility: ["public"], viewerId: session?.user.id, limit: 1 }).catch(() => []),
   ]);
 
-  const subUrl = ch?.id ? `https://www.youtube.com/channel/${ch.id}?sub_confirmation=1` : "https://www.youtube.com/@dragonup?sub_confirmation=1";
+  const social = normalizeSocial(settings.social);
+  const subUrl = `${social.youtube || "https://www.youtube.com/@dragonup"}?sub_confirmation=1`;
   const isLive = live?.status === "live" && !!live.videoId;
   const nextStream = upcoming[0] ?? null;
   const guild = settings.guild ?? {};
   const creator = settings.creator ?? {};
-  const social = normalizeSocial(settings.social);
   const features = settings.features ?? {};
   const xp: Record<string, number> = settings.xp ?? {};
   const levels: { name: string; xp: number }[] = [...fanLevels].sort((a, b) => a.xp - b.xp);
