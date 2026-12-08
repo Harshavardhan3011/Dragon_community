@@ -1,0 +1,1 @@
+-- Creator-specific defaults intentionally omitted. Configure Dragon Up links and bot commands in the admin dashboard.
