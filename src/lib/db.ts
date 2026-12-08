@@ -1,3 +1,4 @@
+import { rootCertificates } from "node:tls";
 import postgres from "postgres";
 import { waitUntil } from "@vercel/functions";
 
@@ -18,23 +19,59 @@ const serverless = !!process.env.VERCEL;
  * Use the pooler URL (…pooler.supabase.com) on Vercel: the direct db.<ref>.supabase.co host is
  * IPv6-only and Vercel functions can't reach it.
  */
+// Supabase production root (prod-ca-2021.crt), scoped to Supabase database hosts.
+const supabaseRoot = `-----BEGIN CERTIFICATE-----
+MIIDxDCCAqygAwIBAgIUbLxMod62P2ktCiAkxnKJwtE9VPYwDQYJKoZIhvcNAQEL
+BQAwazELMAkGA1UEBhMCVVMxEDAOBgNVBAgMB0RlbHdhcmUxEzARBgNVBAcMCk5l
+dyBDYXN0bGUxFTATBgNVBAoMDFN1cGFiYXNlIEluYzEeMBwGA1UEAwwVU3VwYWJh
+c2UgUm9vdCAyMDIxIENBMB4XDTIxMDQyODEwNTY1M1oXDTMxMDQyNjEwNTY1M1ow
+azELMAkGA1UEBhMCVVMxEDAOBgNVBAgMB0RlbHdhcmUxEzARBgNVBAcMCk5ldyBD
+YXN0bGUxFTATBgNVBAoMDFN1cGFiYXNlIEluYzEeMBwGA1UEAwwVU3VwYWJhc2Ug
+Um9vdCAyMDIxIENBMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAqQXW
+QyHOB+qR2GJobCq/CBmQ40G0oDmCC3mzVnn8sv4XNeWtE5XcEL0uVih7Jo4Dkx1Q
+DmGHBH1zDfgs2qXiLb6xpw/CKQPypZW1JssOTMIfQppNQ87K75Ya0p25Y3ePS2t2
+GtvHxNjUV6kjOZjEn2yWEcBdpOVCUYBVFBNMB4YBHkNRDa/+S4uywAoaTWnCJLUi
+cvTlHmMw6xSQQn1UfRQHk50DMCEJ7Cy1RxrZJrkXXRP3LqQL2ijJ6F4yMfh+Gyb4
+O4XajoVj/+R4GwywKYrrS8PrSNtwxr5StlQO8zIQUSMiq26wM8mgELFlS/32Uclt
+NaQ1xBRizkzpZct9DwIDAQABo2AwXjALBgNVHQ8EBAMCAQYwHQYDVR0OBBYEFKjX
+uXY32CztkhImng4yJNUtaUYsMB8GA1UdIwQYMBaAFKjXuXY32CztkhImng4yJNUt
+aUYsMA8GA1UdEwEB/wQFMAMBAf8wDQYJKoZIhvcNAQELBQADggEBAB8spzNn+4VU
+tVxbdMaX+39Z50sc7uATmus16jmmHjhIHz+l/9GlJ5KqAMOx26mPZgfzG7oneL2b
+VW+WgYUkTT3XEPFWnTp2RJwQao8/tYPXWEJDc0WVQHrpmnWOFKU/d3MqBgBm5y+6
+jB81TU/RG2rVerPDWP+1MMcNNy0491CTL5XQZ7JfDJJ9CCmXSdtTl4uUQnSuv/Qx
+Cea13BX2ZgJc7Au30vihLhub52De4P/4gonKsNHYdbWjg7OWKwNv/zitGDVDB9Y2
+CMTyZKG3XEu5Ghl1LEnI3QmEKsqaCLv12BnVjbkSeZsMnevJPs1Ye6TjjJwdik5P
+o/bKiIz+Fq8=
+-----END CERTIFICATE-----`;
+
+export function databaseUrl() {
+  return process.env.POSTGRES_URL || process.env.DATABASE_URL || process.env.POSTGRES_PRISMA_URL ||
+    process.env.POSTGRES_URL_NON_POOLING || process.env.DIRECT_URL;
+}
+
 function resolveUrl() {
-  const raw = process.env.DATABASE_URL;
+  const raw = databaseUrl();
   if (!raw) throw new Error("DATABASE_URL is not set");
   const url = new URL(raw);
-  if (!url.hostname.endsWith(".pooler.supabase.com")) return { url: raw, prepare: url.port !== "6543" };
+  for (const key of ["pgbouncer", "connection_limit", "pool_timeout", "schema"]) url.searchParams.delete(key);
+  const pooler = url.hostname.endsWith(".pooler.supabase.com");
+  const hosted = pooler || /^db\.[a-z0-9]+\.supabase\.co$/.test(url.hostname);
+  const ssl = hosted ? { ca: [...rootCertificates, supabaseRoot], rejectUnauthorized: true, servername: url.hostname } : undefined;
+  if (hosted) url.searchParams.delete("sslmode");
+  if (!pooler) return { url: url.toString(), prepare: url.port !== "6543", ssl };
   const transaction = process.env.DB_POOL_MODE === "transaction";
   url.port = transaction ? "6543" : "5432";
-  return { url: url.toString(), prepare: !transaction };
+  return { url: url.toString(), prepare: !transaction, ssl };
 }
 
 // Seconds an unused connection stays open. Short on Vercel so instances release session slots quickly.
 const IDLE_S = serverless ? 2 : 20;
 
 function create() {
-  const { url, prepare } = resolveUrl();
+  const { url, prepare, ssl } = resolveUrl();
   return postgres(url, {
     prepare,
+    ...(ssl && { ssl }),
     // All instances (and a local dev server) share 15 session slots: keep each small.
     max: Number(process.env.DB_POOL_MAX) || (serverless ? 2 : 3),
     idle_timeout: IDLE_S,
