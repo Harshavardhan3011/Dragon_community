@@ -51,7 +51,7 @@ export function instagramHandle(url: string | null | undefined) {
 export function normalizeSocial(raw: Record<string, unknown> | null | undefined): SocialLinks {
   const out: SocialLinks = {};
   for (const p of PLATFORMS) {
-    const v = validLink(p.key, raw?.[p.key]);
+    const v = validLink(p.key, raw?.[p.key]) ?? validLink(p.key, OFFICIAL_SOCIAL_DEFAULTS[p.key as keyof typeof OFFICIAL_SOCIAL_DEFAULTS]);
     if (v) out[p.key] = v;
   }
   if (out.instagram) out.instagram_handle = instagramHandle(out.instagram);
@@ -61,7 +61,7 @@ export function normalizeSocial(raw: Record<string, unknown> | null | undefined)
 }
 
 export const OFFICIAL_SOCIAL_DEFAULTS = {
-  youtube: "https://www.youtube.com/@dragonup",
+  youtube: validLink("youtube", process.env.NEXT_PUBLIC_YOUTUBE_URL) || "https://www.youtube.com/@dragonup",
   instagram: process.env.NEXT_PUBLIC_INSTAGRAM_URL || "",
   discord: process.env.NEXT_PUBLIC_DISCORD_URL || "",
   website: process.env.NEXT_PUBLIC_SITE_URL || "",
