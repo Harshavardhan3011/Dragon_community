@@ -5,7 +5,22 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Dragon Up animated dragon</title>
   <style>
-    html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent}
+    html,body{margin:0;width:100%;height:100%;overflow:hidden}
+    html{
+      color-scheme:dark;
+      background:
+        radial-gradient(ellipse at 55% 45%,rgba(64,227,148,.24),transparent 65%),
+        radial-gradient(circle,rgba(242,248,243,.10) 1px,transparent 1.2px) 0 0 / 9px 9px,
+        #0b2015;
+    }
+    html[data-theme="light"]{
+      color-scheme:light;
+      background:
+        radial-gradient(ellipse at 55% 45%,rgba(8,118,63,.16),transparent 65%),
+        radial-gradient(circle,rgba(12,38,23,.10) 1px,transparent 1.2px) 0 0 / 9px 9px,
+        #e8f1eb;
+    }
+    body,canvas{background:transparent}
     canvas{display:block;width:100%;height:100%}
     .is-off{display:none}
   </style>
