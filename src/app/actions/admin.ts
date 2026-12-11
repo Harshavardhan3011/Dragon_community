@@ -205,15 +205,19 @@ export async function adminUserAction(_: R, form: FormData): Promise<R> {
 
 export async function deleteUserPermanently(_: R, form: FormData): Promise<R> {
   const a = await actor("users.manage");
-  if (!a || !isOwner(a)) return DENIED;
+  if (!a || (!isOwner(a) && !a.roles.includes("super_admin"))) return DENIED;
   const id = str(form.get("user_id"));
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return fail("Invalid account.");
-  if (id === a.id) return fail("You cannot delete your own Owner account.");
+  if (id === a.id) return fail("You cannot delete your own account.");
   try {
     const deleted = await sql.begin(async (tx) => {
       const [target] = await tx<{ id: string }[]>`select id from users where id = ${id} for update`;
       if (!target) return false;
       if ((await tx`select 1 from user_roles where user_id = ${id} and role_key = 'owner'`).length) return false;
+      if (!isOwner(a)) {
+        const [targetRank] = await tx<{ rank: number; privileged: boolean }[]>`select coalesce(max(r.rank),0)::int as rank, coalesce(bool_or(ur.role_key = 'super_admin'),false) as privileged from user_roles ur join roles r on r.key = ur.role_key where ur.user_id = ${id}`;
+        if (targetRank.privileged || targetRank.rank >= a.rank) return false;
+      }
       await tx`insert into audit_log (actor_id, action, target, meta) values (${a.id}, 'users.delete_permanently', ${id}, '{}'::jsonb)`;
       await tx`delete from users where id = ${id}`;
       return true;

@@ -107,7 +107,7 @@ export default async function UsersAdmin({ searchParams }: { searchParams: Promi
                           </div>
                         </ActionForm>
                       ) : null}
-                      {isOwner && !locked ? (
+                      {(isOwner || (me.roles.includes("super_admin") && !u.roles.includes("super_admin"))) && !locked ? (
                         <ActionButton action={deleteUserPermanently} fields={{ user_id: u.id }} className="btn btn-danger btn-sm" confirm={`Permanently delete ${u.display_name}? Their account, login, UID, and linked personal records will be removed from the database. This cannot be undone.`}>Delete permanently</ActionButton>
                       ) : null}
                     </div>

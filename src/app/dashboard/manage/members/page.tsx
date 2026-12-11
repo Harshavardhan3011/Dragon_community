@@ -202,7 +202,7 @@ export default async function MembersPage({
                             <ActionButton action={setMemberStatus} fields={{ user_id: m.id, status: "deactivated" }} confirm="Deactivate this account?">Deactivate</ActionButton>
                           ) : null}
                           <ActionButton action={removeFromGuild} fields={{ user_id: m.id }} className="btn btn-danger btn-sm" confirm="Remove from the guild? They keep a fan account.">Remove from guild</ActionButton>
-                          {me.roles.includes("owner") ? (
+                          {(me.roles.includes("owner") || me.roles.includes("super_admin")) ? (
                             <ActionButton action={deleteUserPermanently} fields={{ user_id: m.id }} className="btn btn-danger btn-sm" confirm={`Permanently delete ${m.display_name}? This removes their entire account and UID from the database, not just guild membership. This cannot be undone.`}>Delete permanently</ActionButton>
                           ) : null}
                         </div>
