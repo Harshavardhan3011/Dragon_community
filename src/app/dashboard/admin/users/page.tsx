@@ -1,8 +1,8 @@
 import { requirePerm } from "@/lib/auth/session";
 import { sql } from "@/lib/db";
 import { DashHeader, Panel, EmptyNote, StatusChip, Avatar } from "@/components/dash/ui";
-import { ActionForm } from "@/components/dash/form";
-import { adminUserAction, setUserRoles } from "@/app/actions/admin";
+import { ActionButton, ActionForm } from "@/components/dash/form";
+import { adminUserAction, deleteUserPermanently, setUserRoles } from "@/app/actions/admin";
 import { compact, fmtDate, timeAgo } from "@/lib/utils";
 
 export default async function UsersAdmin({ searchParams }: { searchParams: Promise<{ q?: string; role?: string; page?: string }> }) {
@@ -106,6 +106,9 @@ export default async function UsersAdmin({ searchParams }: { searchParams: Promi
                             <button name="op" value="signout" className="btn btn-ghost btn-sm">Sign out</button>
                           </div>
                         </ActionForm>
+                      ) : null}
+                      {isOwner && !locked ? (
+                        <ActionButton action={deleteUserPermanently} fields={{ user_id: u.id }} className="btn btn-danger btn-sm" confirm={`Permanently delete ${u.display_name}? Their account, login, UID, and linked personal records will be removed from the database. This cannot be undone.`}>Delete permanently</ActionButton>
                       ) : null}
                     </div>
                   </div>

@@ -6,6 +6,7 @@ import { GUILD_ROLE_KEYS } from "@/lib/data";
 import { DashHeader, Panel, EmptyNote, StatusChip, Avatar, Stat } from "@/components/dash/ui";
 import { ActionButton, ActionForm, Field } from "@/components/dash/form";
 import { createGuildAccount, removeFromGuild, resetMemberPassword, setMemberStatus, updateMember } from "@/app/actions/guild";
+import { deleteUserPermanently } from "@/app/actions/admin";
 import { fmtDate, fmtDateTime, timeAgo } from "@/lib/utils";
 import { membershipByUser, type MembershipState } from "@/lib/yt-membership";
 
@@ -201,6 +202,9 @@ export default async function MembersPage({
                             <ActionButton action={setMemberStatus} fields={{ user_id: m.id, status: "deactivated" }} confirm="Deactivate this account?">Deactivate</ActionButton>
                           ) : null}
                           <ActionButton action={removeFromGuild} fields={{ user_id: m.id }} className="btn btn-danger btn-sm" confirm="Remove from the guild? They keep a fan account.">Remove from guild</ActionButton>
+                          {me.roles.includes("owner") ? (
+                            <ActionButton action={deleteUserPermanently} fields={{ user_id: m.id }} className="btn btn-danger btn-sm" confirm={`Permanently delete ${m.display_name}? This removes their entire account and UID from the database, not just guild membership. This cannot be undone.`}>Delete permanently</ActionButton>
+                          ) : null}
                         </div>
                       </div>
                     ) : (

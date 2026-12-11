@@ -203,6 +203,29 @@ export async function adminUserAction(_: R, form: FormData): Promise<R> {
   return fail("Unknown action.");
 }
 
+export async function deleteUserPermanently(_: R, form: FormData): Promise<R> {
+  const a = await actor("users.manage");
+  if (!a || !isOwner(a)) return DENIED;
+  const id = str(form.get("user_id"));
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return fail("Invalid account.");
+  if (id === a.id) return fail("You cannot delete your own Owner account.");
+  try {
+    const deleted = await sql.begin(async (tx) => {
+      const [target] = await tx<{ id: string }[]>`select id from users where id = ${id} for update`;
+      if (!target) return false;
+      if ((await tx`select 1 from user_roles where user_id = ${id} and role_key = 'owner'`).length) return false;
+      await tx`insert into audit_log (actor_id, action, target, meta) values (${a.id}, 'users.delete_permanently', ${id}, '{}'::jsonb)`;
+      await tx`delete from users where id = ${id}`;
+      return true;
+    });
+    if (!deleted) return fail("Account not found or protected from deletion.");
+  } catch (error) {
+    console.error("[users] permanent deletion failed:", secretSafeDiagnostic(error));
+    return fail("Account deletion failed; no changes were saved.");
+  }
+  invalidate("data:");
+  return ok("Account permanently deleted. Its UID and email are available for reuse.");
+}
 export async function saveRole(_: R, form: FormData): Promise<R> {
   const a = await actor("roles.manage");
   if (!a) return DENIED;
