@@ -8,6 +8,8 @@ import { getSession, isStaff } from "@/lib/auth/session";
 import { sql } from "@/lib/db";
 import { kickJobs } from "@/lib/kick";
 
+export const dynamic = "force-dynamic";
+
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const [ch, live, settings, session] = await Promise.all([
     getChannel().catch(() => null),

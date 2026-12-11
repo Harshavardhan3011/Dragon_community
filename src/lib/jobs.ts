@@ -226,6 +226,7 @@ async function every(name: string, ms: number, fn: () => Promise<unknown>) {
   try {
     await fn();
   } catch (e: any) {
+    last[name] = Date.now() - ms + Math.min(ms, 60_000);
     const error = secretSafeDiagnostic(e);
     console.error(`[jobs] ${name} failed:`, error);
     await setHealth(`job:${name}`, { ok: false, error }).catch(() => {});

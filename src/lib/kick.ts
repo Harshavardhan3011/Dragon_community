@@ -10,7 +10,7 @@ let lastKick = 0;
  * the database, so many instances don't repeat each other's work. /api/cron/tick still works too.
  */
 export function kickJobs() {
-  if (!process.env.VERCEL) return;
+  if (!process.env.VERCEL || process.env.NEXT_PHASE === "phase-production-build") return;
   const now = Date.now();
   if (now - lastKick < 15_000) return;
   lastKick = now;
