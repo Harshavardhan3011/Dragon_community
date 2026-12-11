@@ -15,7 +15,7 @@ const PURPOSE_COPY: Record<string, { subject: string; line: string }> = {
 
 export async function sendOtpEmail(to: string, purpose: string, code: string) {
   const key = process.env.RESEND_API_KEY;
-  if (!key) throw new Error("RESEND_API_KEY missing");
+  if (!key) throw new Error("Email delivery is not configured.");
   const copy = PURPOSE_COPY[purpose] ?? PURPOSE_COPY.two_factor;
   const resend = new Resend(key);
   const html = `
@@ -35,6 +35,6 @@ export async function sendOtpEmail(to: string, purpose: string, code: string) {
     html,
     text: `${copy.subject}\n\n${copy.line}\n\nCode: ${code}\n\nExpires in 10 minutes. If you didn't request this, ignore this email.`,
   });
-  await setKv("health:resend", { ok: !error, at: new Date().toISOString(), error: error?.message ?? null }).catch(() => {});
-  if (error) throw new Error(error.message);
+  await setKv("health:resend", { ok: !error, at: new Date().toISOString(), error: error ? "Email provider rejected the request." : null }).catch(() => {});
+  if (error) throw new Error("Email provider rejected the request.");
 }

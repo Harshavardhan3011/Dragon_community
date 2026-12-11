@@ -99,7 +99,7 @@ async function exchange(p: Provider, code: string, redirect: string): Promise<st
     signal: AbortSignal.timeout(8000),
   });
   const j = (await r.json().catch(() => ({}))) as { access_token?: string; error?: string };
-  if (!r.ok || !j.access_token) throw new Error(`token exchange failed (${j.error ?? r.status})`);
+  if (!r.ok || !j.access_token) throw new Error(`Token exchange failed (HTTP ${r.status}).`);
   return j.access_token;
 }
 

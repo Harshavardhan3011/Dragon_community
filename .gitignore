@@ -4,6 +4,13 @@ out
 .env
 .env.*
 !.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*service-account*.json
+*serviceAccount*.json
+credentials.json
 *.tsbuildinfo
 next-env.d.ts
 

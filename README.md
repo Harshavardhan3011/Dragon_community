@@ -1,5 +1,22 @@
 # Dragon Up — platform migration preview
 
+## Credential safety
+
+- Keep privileged API keys, OAuth secrets, refresh tokens and database URLs in
+  server-side environment variables only. The Firebase web configuration and
+  VAPID public key are public identifiers required by their browser SDKs;
+  restrict the Firebase key to authorized websites and required Firebase APIs.
+- The public `/api/health` endpoint returns only overall availability.
+  `/api/health?details=1` and `/api/health?deep=1` require an authorized
+  administrator session or the existing cron bearer credential.
+- Legacy Git commits contained a YouTube API key and development auth defaults.
+  Revoke or rotate the exposed YouTube key in Google Cloud and replace it in the
+  deployment environment. If a legacy auth default was actually used, replace
+  it with a unique random secret and follow the session/token rotation procedure
+  for that deployment. Do not change an active encryption key without a
+  migration/reconnection plan. A source-code fix does not revoke old credentials
+  or remove them from existing Git clones and commit history.
+
 ## Jade frontend integration
 
 The Next.js public pages now use the jade design palette, a cinematic homepage,

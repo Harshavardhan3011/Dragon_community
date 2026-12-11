@@ -66,7 +66,7 @@ export async function queryYtAnalyticsReport(
     const msg = j.error?.message ?? `HTTP ${res.status}`;
     if (res.status === 401 || (res.status === 403 && /scope|insufficient|permission|forbidden/i.test(msg))) {
       throw new AnalyticsApiError(
-        `Missing YouTube Analytics permission: ${msg}`,
+        "Missing YouTube Analytics permission.",
         "missing_permissions",
       );
     }
@@ -77,7 +77,7 @@ export async function queryYtAnalyticsReport(
         "api_error",
       );
     }
-    throw new AnalyticsApiError(msg, "api_error");
+    throw new AnalyticsApiError(`YouTube Analytics request failed (HTTP ${res.status}).`, "api_error");
   }
   return { headers: (j.columnHeaders ?? []).map((c) => c.name), rows: j.rows ?? [] };
 }
@@ -99,7 +99,7 @@ async function safe<T>(fn: () => Promise<T>): Promise<Result<T>> {
     if (e instanceof AnalyticsApiError) {
       return { data: null, error: e.message, status: e.status };
     }
-    return { data: null, error: String((e as Error)?.message ?? e), status: "api_error" };
+    return { data: null, error: "YouTube Analytics is temporarily unavailable.", status: "api_error" };
   }
 }
 

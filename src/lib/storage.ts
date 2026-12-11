@@ -25,7 +25,7 @@ async function ensureBucket() {
     headers: { apikey: key, authorization: `Bearer ${key}`, "content-type": "application/json" },
     body: JSON.stringify({ id: BUCKET, name: BUCKET, public: true, file_size_limit: 52428800 }),
   });
-  if (!create.ok && create.status !== 409) throw new Error(`Could not create storage bucket: ${await create.text()}`);
+  if (!create.ok && create.status !== 409) throw new Error(`Could not create storage bucket (HTTP ${create.status}).`);
   bucketReady = true;
 }
 
@@ -50,7 +50,7 @@ export async function uploadFile(file: File, folder: string, opts: { maxMB?: num
     headers: { apikey: key, authorization: `Bearer ${key}`, "content-type": file.type, "x-upsert": "false", "cache-control": "31536000" },
     body: Buffer.from(await file.arrayBuffer()),
   });
-  if (!res.ok) throw new Error(`Upload failed: ${(await res.text()).slice(0, 200)}`);
+  if (!res.ok) throw new Error(`Upload failed (HTTP ${res.status}). Please try again.`);
   return `${url}/storage/v1/object/public/${BUCKET}/${path}`;
 }
 

@@ -1,6 +1,7 @@
 import webpush from "web-push";
 import { sql } from "./db";
 import { setKv } from "./settings";
+import { secretSafeDiagnostic } from "./secret-diagnostics";
 
 export const CATEGORIES = {
   live: { label: "Live stream started", pref: "live", discord: "live", push: true },
@@ -137,7 +138,7 @@ export async function sendPush(sub: Sub, payload: object, broadcastId: string | 
     } else {
       await sql`update push_subscriptions set failures = failures + 1 where id = ${sub.id}`;
       if (broadcastId)
-        await sql`insert into push_deliveries (broadcast_id, subscription_id, ok, status_code, error) values (${broadcastId}, ${sub.id}, false, ${code}, ${String(e?.body || e?.message || e).slice(0, 300)})`;
+        await sql`insert into push_deliveries (broadcast_id, subscription_id, ok, status_code, error) values (${broadcastId}, ${sub.id}, false, ${code}, ${code ? `Push provider returned HTTP ${code}` : "Push delivery failed."})`;
     }
     return false;
   }
@@ -215,7 +216,7 @@ export async function dispatchDue(limit = 10) {
       await sql`update broadcasts set status = 'sent', sent_at = now(), stats = ${sql.json(stats)} where id = ${b.id}`;
       await setKv("health:last_notification", { at: new Date().toISOString(), id: b.id, title: b.title });
     } catch (e: any) {
-      await sql`update broadcasts set status = 'failed', stats = ${sql.json({ error: String(e?.message || e).slice(0, 300) })} where id = ${b.id}`;
+      await sql`update broadcasts set status = 'failed', stats = ${sql.json({ error: secretSafeDiagnostic(e) })} where id = ${b.id}`;
     }
   }
   // un-stick anything left in "sending" by a crash

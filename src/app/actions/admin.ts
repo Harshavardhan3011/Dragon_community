@@ -11,6 +11,7 @@ import { maybeUpload } from "@/lib/storage";
 import { getSetting, setSetting, type Creator, type DiscordConfig, type Features, type Recruitment } from "@/lib/settings";
 import { syncChannel, syncPlaylists, syncUploads } from "@/lib/youtube";
 import { checkLive } from "@/lib/jobs";
+import { secretSafeDiagnostic } from "@/lib/secret-diagnostics";
 import { intOrNull, str } from "@/lib/utils";
 
 const istDate = (v: string) => (v ? new Date(v.length <= 10 ? `${v}T00:00:00+05:30` : `${v}+05:30`) : null);
@@ -107,7 +108,7 @@ export async function syncYoutubeNow(_: R): Promise<R> {
     await syncPlaylists();
     await checkLive();
   } catch (e: any) {
-    return fail(`Sync failed: ${e.message}`);
+      return fail(`Sync failed: ${secretSafeDiagnostic(e)}`);
   }
   invalidate("yt:");
   await audit(a.id, "youtube.sync");
@@ -315,7 +316,7 @@ export async function runLiveCheck(_: R): Promise<R> {
   try {
     await checkLive();
   } catch (e: any) {
-    return fail(e.message);
+    return fail(secretSafeDiagnostic(e));
   }
   return ok("Live status checked.");
 }

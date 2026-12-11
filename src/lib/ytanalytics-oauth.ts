@@ -73,7 +73,10 @@ async function fetchTokenMeta(
   const botId = process.env.YOUTUBE_CHAT_BOT_CHANNEL_ID || "";
 
   const [tiRes, chRes] = await Promise.all([
-    fetch(`https://oauth2.googleapis.com/tokeninfo?access_token=${encodeURIComponent(accessToken)}`, {
+    fetch("https://oauth2.googleapis.com/tokeninfo", {
+      method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ access_token: accessToken }),
       cache: "no-store",
       signal: AbortSignal.timeout(8_000),
     }).catch(() => null),
@@ -163,7 +166,7 @@ async function tryRefreshWithClient(
     }),
     cache: "no-store",
     signal: AbortSignal.timeout(10_000),
-  }).catch((e: Error) => ({ ok: false as const, status: 0, errorMsg: e.message }));
+  }).catch(() => ({ ok: false as const, status: 0, errorMsg: "Google OAuth request failed." }));
 
   if (!("json" in res)) return { ok: false, error: res.errorMsg };
   const data = (await res.json().catch(() => ({}))) as {
@@ -174,7 +177,7 @@ async function tryRefreshWithClient(
     error_description?: string;
   };
   if (!res.ok || !data.access_token) {
-    return { ok: false, error: data.error_description || data.error || `HTTP ${res.status}` };
+    return { ok: false, error: `Google OAuth refresh failed (HTTP ${res.status}).` };
   }
   return {
     ok: true,
@@ -429,7 +432,7 @@ export async function exchangeAnalyticsCode(code: string, redirect: string) {
     error_description?: string;
   };
   if (!res.ok || !j.access_token) {
-    throw new Error(`Token exchange failed (${j.error_description || j.error || res.status})`);
+    throw new Error(`Token exchange failed (HTTP ${res.status}).`);
   }
   if (!j.refresh_token) {
     throw new Error("Google did not return a refresh token. Revoke existing access and re-consent.");

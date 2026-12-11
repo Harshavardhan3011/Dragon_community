@@ -1,6 +1,7 @@
 import { sql } from "./db";
 import { getKv, setHealth, setKv } from "./settings";
 import { createBroadcast, dispatchDue } from "./notify";
+import { secretSafeDiagnostic } from "./secret-diagnostics";
 import {
   getLiveState,
   refreshVideoIds,
@@ -225,8 +226,9 @@ async function every(name: string, ms: number, fn: () => Promise<unknown>) {
   try {
     await fn();
   } catch (e: any) {
-    console.error(`[jobs] ${name} failed:`, e?.message || e);
-    await setHealth(`job:${name}`, { ok: false, error: String(e?.message || e).slice(0, 300) }).catch(() => {});
+    const error = secretSafeDiagnostic(e);
+    console.error(`[jobs] ${name} failed:`, error);
+    await setHealth(`job:${name}`, { ok: false, error }).catch(() => {});
     return;
   }
   await setHealth(`job:${name}`, { ok: true, error: null }).catch(() => {});

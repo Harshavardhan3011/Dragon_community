@@ -9,6 +9,7 @@ import { runLiveCheck, syncYoutubeNow } from "@/app/actions/admin";
 import { fmtDateTime, timeAgo } from "@/lib/utils";
 import { redirectUri } from "@/lib/auth/oauth";
 import { canonicalSiteOrigin } from "@/lib/auth/cookie";
+import { secretSafeDiagnostic } from "@/lib/secret-diagnostics";
 
 type Health = { ok?: boolean; at?: string; error?: string | null; [k: string]: unknown };
 
@@ -69,7 +70,7 @@ export default async function IntegrationsPage() {
                 <Icon className={`size-5 ${tone}`} />
                 <div className="min-w-0 flex-1">
                   <div className="font-semibold">{r.name}</div>
-                  <div className="break-words text-xs text-muted">{r.detail}</div>
+                  <div className="break-words text-xs text-muted">{secretSafeDiagnostic(r.detail)}</div>
                 </div>
                 <span className={r.configured ? "chip chip-ok" : "chip chip-bad"}>{r.configured ? "configured" : "missing"}</span>
               </li>

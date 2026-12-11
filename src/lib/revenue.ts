@@ -146,7 +146,7 @@ async function safeRev<T>(fn: () => Promise<T>): Promise<{ data: T | null; error
       if (e.status === "not_configured") return { data: null, error: e.message, state: "unavailable" };
       return { data: null, error: e.message, state: "api_error" };
     }
-    return { data: null, error: String((e as Error)?.message ?? e), state: "api_error" };
+    return { data: null, error: "YouTube revenue data is temporarily unavailable.", state: "api_error" };
   }
 }
 

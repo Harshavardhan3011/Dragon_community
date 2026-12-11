@@ -64,7 +64,7 @@ export async function exchangeOwnerCode(code: string, redirect: string) {
     cache: "no-store",
   });
   const j = (await r.json().catch(() => ({}))) as { access_token?: string; refresh_token?: string; scope?: string; error?: string };
-  if (!r.ok || !j.access_token) throw new Error(`token exchange failed (${j.error ?? r.status})`);
+  if (!r.ok || !j.access_token) throw new Error(`Token exchange failed (HTTP ${r.status}).`);
   if (!j.refresh_token) throw new Error("Google did not return a refresh token");
   if (!String(j.scope ?? "").includes("youtube")) throw new Error("YouTube permission was not granted");
   const ch = await fetch("https://www.googleapis.com/youtube/v3/channels?part=snippet&mine=true", { headers: { authorization: `Bearer ${j.access_token}` }, cache: "no-store" });
@@ -85,7 +85,7 @@ async function ownerAccessToken(s: Stored): Promise<string | null> {
   });
   const j = (await r.json().catch(() => ({}))) as { access_token?: string; expires_in?: number; error?: string; error_description?: string };
   if (!r.ok || !j.access_token) {
-    await setHealth("yt_owner", { ok: false, error: `Reconnect needed: ${j.error_description || j.error || r.status}` }).catch(() => {});
+    await setHealth("yt_owner", { ok: false, error: `Reconnect needed (HTTP ${r.status}).` }).catch(() => {});
     return null;
   }
   access = { token: j.access_token, exp: Date.now() + (j.expires_in ?? 3600) * 1000 };
@@ -108,7 +108,7 @@ async function listBroadcasts(token: string, broadcastStatus: "active" | "upcomi
   const q = new URLSearchParams({ part: "id,snippet,status", broadcastStatus, broadcastType: "all", maxResults: "10" });
   const r = await fetch(`https://www.googleapis.com/youtube/v3/liveBroadcasts?${q}`, { headers: { authorization: `Bearer ${token}` }, cache: "no-store" });
   const j = (await r.json().catch(() => ({}))) as { items?: Broadcast[]; error?: { message?: string } };
-  if (!r.ok) throw new Error(`liveBroadcasts ${broadcastStatus}: ${r.status} ${j.error?.message ?? ""}`.trim());
+  if (!r.ok) throw new Error(`liveBroadcasts ${broadcastStatus}: HTTP ${r.status}`);
   return j.items ?? [];
 }
 

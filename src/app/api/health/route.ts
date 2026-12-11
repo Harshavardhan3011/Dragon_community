@@ -1,5 +1,9 @@
 import { NextResponse } from "next/server";
 import { sql, databaseUrl } from "@/lib/db";
+import { getSession } from "@/lib/auth/session";
+import { isAdminUser } from "@/lib/auth/roles";
+import { safeEqual } from "@/lib/auth/crypto";
+import { secretSafeDiagnostic } from "@/lib/secret-diagnostics";
 
 export const dynamic = "force-dynamic";
 
@@ -26,7 +30,7 @@ function dbKind() {
 }
 
 function clean(msg: string) {
-  return msg
+  return secretSafeDiagnostic(msg)
     .replace(/postgres(ql)?:\/\/\S+/gi, "[url]")
     .replace(/[a-z0-9.-]+\.(supabase\.(co|com)|amazonaws\.com)/gi, "[host]")
     .replace(/\b\d{1,3}(\.\d{1,3}){3}\b/g, "[ip]")
@@ -67,7 +71,19 @@ async function deep() {
 }
 
 export async function GET(req: Request) {
-  if (new URL(req.url).searchParams.has("deep")) {
+  const query = new URL(req.url).searchParams;
+  const details = query.has("details") || query.has("deep");
+  if (!details) {
+    const ok = await sql`select 1`.then(() => true, () => false);
+    return NextResponse.json({ ok }, { status: ok ? 200 : 503, headers: { "cache-control": "no-store" } });
+  }
+  const cronSecret = process.env.CRON_SECRET;
+  const authorization = req.headers.get("authorization") ?? "";
+  const authorized = Boolean(cronSecret && safeEqual(authorization, `Bearer ${cronSecret}`));
+  if (!authorized && !isAdminUser((await getSession().catch(() => null))?.user)) {
+    return NextResponse.json({ ok: false }, { status: 403, headers: { "cache-control": "no-store" } });
+  }
+  if (query.has("deep")) {
     return NextResponse.json(await deep(), { headers: { "cache-control": "no-store" } });
   }
   const env = Object.fromEntries(REQUIRED.map((k) => [k, !!process.env[k]]));

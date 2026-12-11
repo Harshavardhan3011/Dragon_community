@@ -1,3 +1,4 @@
+import "server-only";
 import { sql } from "./db";
 import { getKv, setHealth, setKv } from "./settings";
 import { cached, invalidate } from "./cache";
@@ -93,16 +94,17 @@ export async function yt<T = any>(path: string, params: Record<string, string | 
   const keys = [process.env.YOUTUBE_API_KEY, process.env.YOUTUBE_API_KEY_FALLBACK].filter(Boolean) as string[];
   let lastErr = "";
   for (let i = 0; i < (opts.oauth ? 1 : Math.max(1, keys.length)); i++) {
-    const q = new URLSearchParams(qs);
-    if (!opts.oauth && keys[i]) q.set("key", keys[i]);
-    const res = await fetch(`${API}/${path}?${q}`, { headers, cache: "no-store" });
+    const attemptHeaders = { ...headers };
+    if (!opts.oauth && keys[i]) attemptHeaders["x-goog-api-key"] = keys[i];
+    const res = await fetch(`${API}/${path}?${qs}`, { headers: attemptHeaders, cache: "no-store" });
     if (res.ok) {
       await trackQuota(opts.cost ?? 1).catch(() => {});
       return (await res.json()) as T;
     }
     const body = await res.text();
-    lastErr = `${res.status} ${body.slice(0, 300)}`;
-    if (!(res.status === 403 && /quota|rateLimit/i.test(body))) break; // only rotate keys on quota errors
+    const quotaError = res.status === 403 && /quota|rateLimit/i.test(body);
+    lastErr = `HTTP ${res.status}${quotaError ? " (quota or rate limit)" : ""}`;
+    if (!quotaError) break; // only rotate keys on quota errors
   }
   await setHealth("yt_api", { ok: false, error: lastErr }).catch(() => {});
   throw new Error(`YouTube API ${path}: ${lastErr}`);

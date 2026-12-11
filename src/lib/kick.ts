@@ -1,5 +1,6 @@
 import "server-only";
 import { after } from "next/server";
+import { secretSafeDiagnostic } from "./secret-diagnostics";
 
 let lastKick = 0;
 
@@ -15,6 +16,6 @@ export function kickJobs() {
   lastKick = now;
   after(async () => {
     const { tick } = await import("./jobs");
-    await tick().catch((e) => console.error("[jobs] tick failed:", (e as Error).message));
+    await tick().catch((e) => console.error("[jobs] tick failed:", secretSafeDiagnostic(e)));
   });
 }

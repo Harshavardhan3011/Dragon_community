@@ -4,6 +4,7 @@ import { sql } from "@/lib/db";
 import { analyticsConnectionStatus } from "@/lib/ytanalytics-oauth";
 import { DashBreadcrumbs, DashHeader, Panel, Stat, StatusChip, TableWrap } from "@/components/dash/ui";
 import { compact, fmtDateTime } from "@/lib/utils";
+import { secretSafeDiagnostic } from "@/lib/secret-diagnostics";
 
 export const dynamic = "force-dynamic";
 
@@ -85,7 +86,7 @@ export default async function SystemControlsPage() {
                       <span className={h.value?.ok === false ? "chip chip-bad" : "chip chip-ok"}>
                         {h.value?.ok === false ? "error" : "healthy"}
                       </span>
-                      {h.value?.error ? <span className="ml-2 text-bad">{String(h.value.error).slice(0, 80)}</span> : null}
+                      {h.value?.error ? <span className="ml-2 text-bad">{secretSafeDiagnostic(h.value.error, 80)}</span> : null}
                     </td>
                     <td className="text-xs text-dim">{fmtDateTime(h.updated_at)}</td>
                   </tr>

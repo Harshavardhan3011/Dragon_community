@@ -1,5 +1,6 @@
 import { sql } from "./db";
 import { cached, invalidate } from "./cache";
+import { secretSafeDiagnostic } from "./secret-diagnostics";
 
 export type Features = {
   recruitment: boolean;
@@ -130,6 +131,9 @@ export async function getKv<T = unknown>(key: string): Promise<T | null> {
 }
 
 export async function setKv(key: string, value: unknown) {
+  if (key.startsWith("health:") && value && typeof value === "object" && "error" in value && value.error != null) {
+    value = { ...value, error: secretSafeDiagnostic(value.error) };
+  }
   await sql`insert into settings (key, value, updated_at) values (${key}, ${sql.json(value as never)}, now())
             on conflict (key) do update set value = excluded.value, updated_at = now()`;
   if (!key.startsWith("health:") && !key.startsWith("yt:snap:")) invalidate("settings:");
