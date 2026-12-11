@@ -42,17 +42,17 @@
 
 :root {
   color-scheme: dark;
-  --pg-void: #07060b;
-  --pg-ink: #0b0a10;
-  --pg-panel: #121018;
-  --pg-panel-2: #1a1722;
-  --pg-line: #24202e;
-  --pg-line-2: #353043;
-  --pg-text: #f5f3f8;
-  --pg-muted: #a39cb2;
-  --pg-dim: #6f6782;
-  --pg-ember: #ff6a1a;
-  --pg-ember-2: #ffa23d;
+  --pg-void: #031109;
+  --pg-ink: #08180f;
+  --pg-panel: #0b2015;
+  --pg-panel-2: #142b1e;
+  --pg-line: #244333;
+  --pg-line-2: #365e49;
+  --pg-text: #f2f8f3;
+  --pg-muted: #acc2b3;
+  --pg-dim: #839e8d;
+  --pg-ember: #40e394;
+  --pg-ember-2: #9dffcb;
   --pg-blaze: #ff2e63;
   --pg-magenta: #ff2e88;
   --pg-ice: #62e6ff;
@@ -60,23 +60,23 @@
   --pg-ok: #34d399;
   --pg-warn: #fbbf24;
   --pg-bad: #f43f5e;
-  --pg-on-ember: #160800;
+  --pg-on-ember: #032014;
   --pg-shadow: 0 30px 80px -30px rgb(0 0 0 / 0.85);
 }
 
 [data-theme="light"] {
   color-scheme: light;
-  --pg-void: #f7f5f2;
-  --pg-ink: #efebe6;
+  --pg-void: #edf4ef;
+  --pg-ink: #e3ede6;
   --pg-panel: #ffffff;
-  --pg-panel-2: #f2eee9;
-  --pg-line: #e6e0d8;
-  --pg-line-2: #d3ccc2;
-  --pg-text: #15121a;
-  --pg-muted: #5c5566;
-  --pg-dim: #8b8494;
-  --pg-ember: #f2600f;
-  --pg-ember-2: #c2410c;
+  --pg-panel-2: #e8f1eb;
+  --pg-line: #cbded0;
+  --pg-line-2: #a8c7b3;
+  --pg-text: #0c2617;
+  --pg-muted: #365b46;
+  --pg-dim: #527661;
+  --pg-ember: #08763f;
+  --pg-ember-2: #086337;
   --pg-blaze: #e11d48;
   --pg-magenta: #db2777;
   --pg-ice: #0891b2;
@@ -84,9 +84,61 @@
   --pg-ok: #059669;
   --pg-warn: #b45309;
   --pg-bad: #e11d48;
-  --pg-on-ember: #1a0a00;
+  --pg-on-ember: #ffffff;
   --pg-shadow: 0 30px 70px -35px rgb(60 40 20 / 0.35);
 }
+
+.jade-public {
+  background-image: radial-gradient(ellipse at 90% 15%, color-mix(in srgb, var(--pg-ember) 9%, transparent), transparent 42%);
+}
+.jade-title {
+  font-size: clamp(4.5rem, 9vw, 8.5rem);
+  letter-spacing: -0.085em;
+  text-transform: uppercase;
+}
+.jade-title span { display: block; }
+.jade-title span:last-child {
+  color: var(--pg-ember);
+  text-shadow: 0 0 70px color-mix(in srgb, var(--pg-ember) 30%, transparent);
+}
+.jade-stage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 260px;
+  height: clamp(300px, 49vw, 520px);
+  border: 1px solid var(--pg-line-2);
+  border-radius: 28px;
+  background:
+    radial-gradient(circle at 55% 45%, color-mix(in srgb, var(--pg-ember) 25%, transparent), transparent 65%),
+    radial-gradient(circle, color-mix(in srgb, var(--pg-text) 10%, transparent) 1px, transparent 1.2px) 0 0 / 9px 9px,
+    var(--pg-panel);
+}
+.jade-symbol {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: clamp(9rem, 25vw, 21rem);
+  font-weight: 800;
+  color: var(--pg-ember);
+  opacity: .12;
+  user-select: none;
+}
+.jade-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; pointer-events: none; }
+.dragon-intro {
+  position: fixed; z-index: 80; inset: 0; display: grid; place-items: center;
+  overflow: hidden; pointer-events: none; background: radial-gradient(ellipse at center, #0c4730, #031109 66%);
+  color: #f2fff6;
+  animation: dragon-intro-in .55s ease-out both;
+}
+.dragon-intro button { pointer-events: auto; }
+.dragon-intro-mark {
+  position: absolute; font-size: min(82vh, 75vw); font-weight: 800; opacity: .10;
+  animation: dragon-mark 2.8s ease-out both; color: #9dffcb;
+}
+@keyframes dragon-intro-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes dragon-mark { from { transform: scale(.7); opacity: 0; } to { transform: scale(1.15); opacity: .15; } }
 
 @keyframes marquee {
   to { transform: translateX(-50%); }

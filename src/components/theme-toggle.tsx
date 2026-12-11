@@ -4,7 +4,7 @@ import { Moon, Sun } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export type Theme = "dark" | "light";
-const META = { dark: "#07060b", light: "#f7f5f2" } as const;
+const META = { dark: "#031109", light: "#edf4ef" } as const;
 
 export function currentTheme(): Theme {
   if (typeof document === "undefined") return "dark";

@@ -4,7 +4,7 @@ import { SocialLinks, type SocialEntry } from "@/components/site/social-links";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 const COLS = [
-  { h: "Watch", l: [["/live", "Live"], ["/videos", "Videos"], ["/shorts", "Shorts"], ["/playlists", "Playlists"], ["/schedule", "Schedule"]] },
+  { h: "Watch", l: [["/live", "Live"], ["/videos", "Videos"], ["/games", "Games"], ["/shorts", "Shorts"], ["/playlists", "Playlists"], ["/schedule", "Schedule"]] },
   { h: "Guild", l: [["/guild", "Guild"], ["/guild/apply", "Apply"], ["/verify-uid", "Verify UID"], ["/teams", "Teams"], ["/leaderboard", "Leaderboard"], ["/achievements", "Achievements"]] },
   { h: "Community", l: [["/community", "Feed"], ["/polls", "Polls"], ["/gallery", "Gallery"], ["/giveaways", "Giveaways"], ["/tournaments", "Tournaments"]] },
   { h: "Dragon Up", l: [["/about", "About"], ["/setup", "Setup"], ["/contact", "Contact"], ["/faq", "FAQ"], ["/privacy", "Privacy"], ["/terms", "Terms"]] },

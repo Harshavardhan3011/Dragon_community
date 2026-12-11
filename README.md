@@ -1,5 +1,21 @@
 # Dragon Up — platform migration preview
 
+## Jade frontend integration
+
+The Next.js public pages now use the jade design palette, a cinematic homepage,
+the procedural dragon and a game catalogue adapted from the supplied static
+frontend. The decorative WebGL scene is isolated in a sandboxed frame and does
+not read credentials or application data. Reduced-motion users see the static
+visual fallback. The navigation language selector translates the primary
+navigation and selected hero controls; server content and forms remain in their
+existing language.
+
+The old HTML page URLs redirect to their corresponding Next.js routes. Login,
+registration, guild applications, XP, rankings, YouTube data, admin routes and
+database migrations continue to use the original server-side implementations.
+The static prototype's localStorage identity, mock counts and service worker
+are intentionally not installed.
+
 Next.js application based on the `yt` platform, with Dragon Up identity, YouTube channel @dragonup, and original public assets. This is a migration branch, not a production-ready release.
 
 ## Setup (isolated staging database only)

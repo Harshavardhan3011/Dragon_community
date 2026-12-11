@@ -3,21 +3,30 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
-import { ArrowUpRight, Bell, LayoutDashboard, LogIn, Menu, X } from "lucide-react";
+import { ArrowUpRight, Bell, Film, Gamepad2, House, LayoutDashboard, LogIn, Menu, Radio, Shield, X } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { cn } from "@/lib/utils";
 import { SocialLinks, type SocialEntry } from "@/components/site/social-links";
+import { DragonText, LanguageToggle } from "@/components/site/language";
 
 const PRIMARY = [
   { href: "/live", label: "Live" },
   { href: "/videos", label: "Videos" },
+  { href: "/games", label: "Games" },
   { href: "/guild", label: "Guild" },
   { href: "/community", label: "Community" },
   { href: "/leaderboard", label: "Leaderboard" },
 ];
+const MOBILE = [
+  { href: "/", label: "Home", icon: House },
+  { href: "/live", label: "Live", icon: Radio },
+  { href: "/videos", label: "Videos", icon: Film },
+  { href: "/games", label: "Games", icon: Gamepad2 },
+  { href: "/guild", label: "Guild", icon: Shield },
+];
 
 const ALL = [
-  { group: "Watch", items: [["/live", "Live"], ["/videos", "Videos"], ["/shorts", "Shorts"], ["/playlists", "Playlists"], ["/schedule", "Schedule"]] },
+  { group: "Watch", items: [["/live", "Live"], ["/videos", "Videos"], ["/games", "Games"], ["/shorts", "Shorts"], ["/playlists", "Playlists"], ["/schedule", "Schedule"]] },
   { group: "Guild", items: [["/guild", "Guild"], ["/guild/apply", "Join the guild"], ["/verify-uid", "Verify UID"], ["/teams", "Teams"], ["/leaderboard", "Leaderboard"], ["/achievements", "Achievements"]] },
   { group: "Community", items: [["/community", "Feed"], ["/polls", "Polls"], ["/gallery", "Gallery"], ["/giveaways", "Giveaways"], ["/tournaments", "Tournaments"], ["/scrims", "Scrims"]] },
   { group: "Dragon Up", items: [["/about", "About"], ["/setup", "Gaming setup"], ["/contact", "Contact"], ["/faq", "FAQ"]] },
@@ -88,7 +97,7 @@ export function SiteNav({
             <span className="font-display text-[15px] font-bold tracking-tight">Dragon Up</span>
           </Link>
 
-          <nav className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-0.5 lg:flex" aria-label="Main">
+          <nav className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-0.5 xl:flex" aria-label="Main">
             {PRIMARY.map((l) => {
               const active = pathname === l.href || pathname.startsWith(l.href + "/");
               return (
@@ -101,7 +110,7 @@ export function SiteNav({
                   )}
                 >
                   {l.href === "/live" && live === "live" ? <span className="live-dot text-blaze" /> : null}
-                  {l.label}
+                  <DragonText text={l.label} />
                 </Link>
               );
             })}
@@ -113,7 +122,8 @@ export function SiteNav({
                 <span className="live-dot" /> Live
               </Link>
             ) : null}
-            <ThemeToggle />
+              <ThemeToggle />
+              <LanguageToggle />
             {user ? (
               <>
                 <Link href="/dashboard/notifications" className="relative grid size-10 place-items-center rounded-full text-muted transition hover:bg-panel-2 hover:text-text" aria-label="Notifications">
@@ -121,12 +131,12 @@ export function SiteNav({
                   {unread > 0 ? <span className="absolute right-0.5 top-0.5 grid min-w-[18px] place-items-center rounded-full bg-blaze px-1 text-[10px] font-bold text-white">{unread > 99 ? "99+" : unread}</span> : null}
                 </Link>
                 <Link href="/dashboard" className="btn btn-solid btn-sm ml-1" aria-label="Dashboard">
-                  <LayoutDashboard className="size-4" /> <span className="hidden sm:inline">Dashboard</span>
+                  <LayoutDashboard className="size-4" /> <span className="hidden sm:inline"><DragonText text="Dashboard" /></span>
                 </Link>
               </>
             ) : (
               <Link href="/login" className="btn btn-solid btn-sm ml-1">
-                <LogIn className="size-4" /> Sign in
+                <LogIn className="size-4" /> <DragonText text="Sign in" />
               </Link>
             )}
             <button
@@ -168,7 +178,7 @@ export function SiteNav({
                             active ? "text-ember" : "text-text hover:text-ember",
                           )}
                         >
-                          {label}
+                          <DragonText text={label} />
                           <ArrowUpRight className="size-5 opacity-0 transition group-hover:opacity-100" />
                         </Link>
                       </li>
@@ -194,6 +204,14 @@ export function SiteNav({
           </div>
         </div>
       </div>
+      {!open ? (
+        <nav aria-label="Mobile navigation" className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-line bg-void/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden">
+          {MOBILE.map(({ href, label, icon: Icon }) => {
+            const active = href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/");
+            return <Link key={href} href={href} aria-current={active ? "page" : undefined} className={cn("flex min-h-14 flex-col items-center justify-center gap-1 text-[10px]", active ? "text-ember" : "text-muted")}><Icon className="size-5" /><DragonText text={label} /></Link>;
+          })}
+        </nav>
+      ) : null}
     </>
   );
 }

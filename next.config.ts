@@ -16,6 +16,22 @@ const nextConfig: NextConfig = {
   experimental: {
     serverActions: { bodySizeLimit: "12mb" },
   },
+  async redirects() {
+    return [
+      { source: "/index.html", destination: "/", permanent: false },
+      { source: "/live.html", destination: "/live", permanent: false },
+      { source: "/media.html", destination: "/videos", permanent: false },
+      { source: "/games.html", destination: "/games", permanent: false },
+      { source: "/guilds.html", destination: "/guild", permanent: false },
+      { source: "/apply.html", destination: "/guild/apply", permanent: false },
+      { source: "/members.html", destination: "/dashboard/guild", permanent: false },
+      { source: "/community.html", destination: "/community", permanent: false },
+      { source: "/rankings.html", destination: "/leaderboard", permanent: false },
+      { source: "/drops.html", destination: "/giveaways", permanent: false },
+      { source: "/login.html", destination: "/login", permanent: false },
+      { source: "/hub.html", destination: "/dashboard", permanent: false },
+    ];
+  },
   async headers() {
     return [
       {

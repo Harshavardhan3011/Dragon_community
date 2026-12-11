@@ -37,19 +37,19 @@ vec3 field(vec2 uv){
   float f = fbm(p + 3.*r);
 
   // dark palette
-  vec3 base   = vec3(.027,.024,.043);
-  vec3 violet = vec3(.24,.10,.46);
-  vec3 ember  = vec3(1.,.42,.10);
-  vec3 magenta= vec3(1.,.18,.53);
-  vec3 gold   = vec3(1.,.77,.24);
-  vec3 ice    = vec3(.38,.90,1.);
+  vec3 base   = vec3(.012,.067,.035);
+  vec3 violet = vec3(.025,.20,.10);
+  vec3 ember  = vec3(.12,.76,.40);
+  vec3 magenta= vec3(.04,.40,.25);
+  vec3 gold   = vec3(.61,.92,.39);
+  vec3 ice    = vec3(.36,.91,.71);
   // light palette (pastel)
-  vec3 lbase   = vec3(.969,.961,.949);
-  vec3 lviolet = vec3(.80,.74,.98);
-  vec3 lember  = vec3(1.,.71,.52);
-  vec3 lmag    = vec3(1.,.62,.80);
-  vec3 lgold   = vec3(1.,.88,.62);
-  vec3 lice    = vec3(.62,.90,1.);
+  vec3 lbase   = vec3(.929,.957,.937);
+  vec3 lviolet = vec3(.75,.88,.79);
+  vec3 lember  = vec3(.52,.87,.65);
+  vec3 lmag    = vec3(.62,.86,.73);
+  vec3 lgold   = vec3(.82,.94,.65);
+  vec3 lice    = vec3(.66,.91,.81);
 
   base = mix(base, lbase, u_light); violet = mix(violet, lviolet, u_light);
   ember = mix(ember, lember, u_light); magenta = mix(magenta, lmag, u_light);
@@ -83,7 +83,7 @@ void main(){
   vec2 uv = center / u_res;
   uv.x *= u_res.x / u_res.y;
   vec3 col = field(uv);
-  vec3 base = mix(vec3(.027,.024,.043), vec3(.969,.961,.949), u_light);
+  vec3 base = mix(vec3(.012,.067,.035), vec3(.929,.957,.937), u_light);
 
   // halftone: dot size follows how far the colour is from the page colour
   float lum = clamp(length(col - base) * 1.25, 0., 1.);
@@ -244,7 +244,7 @@ export function GradientField({ className }: { className?: string }) {
   return (
     <div ref={wrap} className={cn("absolute inset-0 overflow-hidden", className)} aria-hidden>
       {/* fallback (and first paint) */}
-      <div className="absolute inset-0 bg-[radial-gradient(70%_55%_at_30%_30%,color-mix(in_oklab,var(--color-ember)_35%,transparent),transparent_70%),radial-gradient(60%_50%_at_75%_25%,color-mix(in_oklab,var(--color-magenta)_30%,transparent),transparent_70%),radial-gradient(50%_40%_at_55%_45%,color-mix(in_oklab,#7c5cff_30%,transparent),transparent_70%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(70%_55%_at_30%_30%,color-mix(in_oklab,var(--color-ember)_35%,transparent),transparent_70%),radial-gradient(60%_50%_at_75%_25%,color-mix(in_oklab,var(--color-ember-2)_25%,transparent),transparent_70%)]" />
       <canvas ref={canvas} className="absolute inset-0 size-full opacity-0 transition-opacity duration-1000 data-[ready]:opacity-100" />
       <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-b from-transparent to-void" />
     </div>

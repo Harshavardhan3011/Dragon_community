@@ -19,6 +19,10 @@ import {
   Zap,
 } from "lucide-react";
 import { GradientField } from "@/components/site/gradient-field";
+import { JadeDragon } from "@/components/site/jade-dragon";
+import { GameCards } from "@/components/site/game-cards";
+import { DragonIntro } from "@/components/site/dragon-intro";
+import { DragonText } from "@/components/site/language";
 import { Split } from "@/components/site/split";
 import { Empty, SectionHead, ShortCard, VideoCard } from "@/components/site/ui";
 import { Countdown, LiveTimer } from "@/components/countdown";
@@ -83,17 +87,19 @@ export default async function HomePage() {
   const levels: { name: string; xp: number }[] = [...fanLevels].sort((a, b) => a.xp - b.xp);
   const recruiting = features.recruitment !== false && guild.recruitment_open !== false;
   const openSlots = guild.max_members ? Math.max(0, guild.max_members - (counts?.members ?? 0)) : null;
-  const headline = creator.tagline && creator.tagline.length <= 42 ? creator.tagline : "Booyah, together.";
+  const headline = creator.tagline && creator.tagline.length <= 42 ? creator.tagline : "Many games. One community.";
   const showcase = latest.length ? latest : replays;
   const poll = polls[0] ?? null;
 
   return (
     <>
+      <DragonIntro />
       {/* ───────────── HERO + LIVE WINDOW ───────────── */}
-      <section className="relative overflow-hidden pt-32 sm:pt-40">
+      <section className="relative overflow-hidden pt-28 sm:pt-36">
         <GradientField />
-        <div className="relative mx-auto max-w-6xl px-5 text-center sm:px-6">
-          <div className="flex justify-center" data-reveal="up">
+        <div className="relative mx-auto grid max-w-6xl items-center gap-8 px-5 sm:px-6 lg:grid-cols-[1fr_1.05fr]">
+          <div className="min-w-0">
+          <div className="flex" data-reveal="up">
             {isLive ? (
               <Link href="/live" className="chip chip-live px-3 py-1 text-[13px]">
                 <span className="live-dot" /> Live now{live?.viewers ? ` · ${compact(live.viewers)} watching` : ""}
@@ -108,18 +114,22 @@ export default async function HomePage() {
               </span>
             )}
           </div>
-          <Split as="h1" text={headline} className="h-display mx-auto mt-6 max-w-6xl text-[clamp(2.9rem,8.6vw,7.25rem)] font-bold leading-[0.95]" />
-          <p className="mx-auto mt-6 max-w-xl text-[17px] leading-relaxed text-muted sm:text-lg" data-reveal="up" data-delay="0.25">
-            Telugu Free Fire streams, a real guild with verified stats, and a fan community that plays along.
+          <h1 className="jade-title mt-6 font-display font-extrabold leading-[0.8]"><span>Dragon</span><span>Up.</span></h1>
+          <p className="mt-6 font-display text-xl font-semibold text-ember-2"><DragonText text={headline} /></p>
+          <p className="mt-4 max-w-xl text-[17px] leading-relaxed text-muted sm:text-lg" data-reveal="up" data-delay="0.25">
+            Telugu gaming streams, a real guild with verified stats, and a fan community that plays along.
           </p>
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3" data-reveal="up" data-delay="0.35">
+          <div className="mt-8 flex flex-wrap items-center gap-3" data-reveal="up" data-delay="0.35">
             <Link href="/live" className="btn btn-solid">
-              <Radio className="size-4" /> {isLive ? "Watch live" : "Live hub"}
+              <Radio className="size-4" /> <DragonText text={isLive ? "Watch live" : "Live hub"} />
             </Link>
             <a href={subUrl} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
-              <SocialIcon name="youtube" className="size-4 text-blaze" /> Subscribe{ch?.subscribers ? ` · ${compact(ch.subscribers)}` : ""}
+              <SocialIcon name="youtube" className="size-4 text-blaze" /> <DragonText text="Subscribe" />{ch?.subscribers ? ` · ${compact(ch.subscribers)}` : ""}
             </a>
+            {social.discord ? <a href={social.discord} target="_blank" rel="noopener noreferrer" className="btn btn-ghost"><DragonText text="Join Discord" /></a> : null}
           </div>
+          </div>
+          <JadeDragon />
         </div>
 
         {/* The "window": a live snapshot of the whole platform, built from real data */}
@@ -248,6 +258,31 @@ export default async function HomePage() {
             </div>
           </div>
         </div>
+      </section>
+
+      <section className="mx-auto grid max-w-6xl items-center gap-10 px-5 py-24 sm:px-6 lg:grid-cols-2">
+        <JadeDragon mode="awaken" />
+        <div>
+          <div className="eyebrow mb-4">The dragon awakens</div>
+          <h2 className="h-display text-[clamp(2.8rem,7vw,5rem)]">Every stream fuels the <span className="text-ember">fire.</span></h2>
+          <p className="mt-5 max-w-md text-lg text-muted">Watch, play and discover a community that grows together. Every verified guild achievement and fan milestone is earned on the platform.</p>
+          <Link href="/community" className="btn btn-solid mt-7">Explore community <ArrowRight className="size-4" /></Link>
+        </div>
+      </section>
+      <section className="mx-auto max-w-6xl px-5 py-20 sm:px-6">
+        <SectionHead eyebrow="Game worlds" title="Many games. One home." sub="Explore games featured on the channel and discover more worlds to play." action={<Link href="/games" className="btn btn-ghost">All games <ArrowRight className="size-4" /></Link>} />
+        <div className="mb-8"><JadeDragon mode="helix" /></div>
+        <GameCards featured />
+      </section>
+      <section className="mx-auto grid max-w-6xl items-center gap-10 px-5 py-20 sm:px-6 lg:grid-cols-2">
+        <div>
+          <div className="eyebrow mb-4">Dragon ranks</div>
+          <h2 className="h-display text-[clamp(2.8rem,7vw,5rem)]">From hatchling to legend.</h2>
+          <p className="mt-5 text-lg text-muted">Earn XP through eligible participation. Your rank and rewards are determined by the existing server-side progression system.</p>
+          {levels.length ? <div className="mt-6 grid grid-cols-2 gap-3">{levels.slice(0, 6).map(level => <div key={level.name} className="glass rounded-xl border border-line p-4"><div className="font-semibold">{level.name}</div><div className="text-sm text-ember">{level.xp} XP</div></div>)}</div> : null}
+          <Link href="/leaderboard?tab=fans" className="btn btn-ghost mt-6">Explore rankings <ArrowRight className="size-4" /></Link>
+        </div>
+        <JadeDragon mode="grow" />
       </section>
 
       {/* ───────────── NUMBERS ───────────── */}

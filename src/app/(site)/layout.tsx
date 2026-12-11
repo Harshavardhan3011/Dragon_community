@@ -54,8 +54,8 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         unread={unread}
         social={socialLinks}
       />
-      <main id="main">{children}</main>
-      <SiteFooter social={socialLinks} channelTitle={ch?.title ?? "Dragon Up"} avatar={ch?.avatar ?? "/logos/DragonProfile.jpg"} />
+      <main id="main" className="jade-public">{children}</main>
+      <div className="pb-[calc(3.5rem+env(safe-area-inset-bottom))] lg:pb-0"><SiteFooter social={socialLinks} channelTitle={ch?.title ?? "Dragon Up"} avatar={ch?.avatar ?? "/logos/DragonProfile.jpg"} /></div>
     </>
   );
 }
