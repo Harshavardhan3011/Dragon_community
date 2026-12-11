@@ -43,7 +43,25 @@ export async function createGuildAccount(_: R, form: FormData): Promise<R> {
   if (!/^\d{5,14}$/.test(uid)) return fail("Free Fire UID must be 5–14 digits.");
   if (!ign) return fail("In-game name is required.");
   if (!(await assignableGuildRoles(a)).includes(role)) return fail("You can't assign that role.");
-  if ((await sql`select 1 from users where ff_uid = ${uid}`).length) return fail("An account with this UID already exists.");
+  const existing = (await sql<{ id: string; email: string | null; status: string; former: boolean; in_guild: boolean }[]>`
+    select u.id, u.email, u.status,
+      exists(select 1 from player_profiles p where p.user_id = u.id) as former,
+      exists(select 1 from user_roles r where r.user_id = u.id and r.role_key = any(${GUILD_ROLE_KEYS})) as in_guild
+    from users u where u.ff_uid = ${uid}`)[0];
+  if (existing) {
+    if (!existing.former || existing.in_guild) return fail("An account with this UID already exists.");
+    if (existing.status !== "active") return fail("This former member's account is inactive. Ask an administrator to activate it first.");
+    if (!(await canTouch(a, existing.id))) return DENIED;
+    if (email && email !== existing.email) return fail("That UID belongs to an existing account with a different email. Leave email blank to restore the member.");
+    await sql.begin(async (tx) => {
+      await tx`insert into user_roles (user_id, role_key, granted_by) values (${existing.id}, ${role}, ${a.id}) on conflict do nothing`;
+      await tx`update player_profiles set ign = ${ign}, guild_role = ${profileRoleFor(role)}, updated_at = now() where user_id = ${existing.id}`;
+      await tx`insert into user_badges (user_id, badge_id, granted_by) select ${existing.id}, id, ${a.id} from badges where key = 'guild_member' on conflict do nothing`;
+    });
+    await audit(a.id, "guild.member_restored", existing.id, { uid, role });
+    invalidate("data:");
+    return ok("Former guild member restored. Their existing login and account history are preserved.");
+  }
   if (email && (await sql`select 1 from users where email = ${email}`).length) return fail("That email is already used.");
   const pw = tempPassword();
   const [row] = await sql<{ id: string }[]>`
